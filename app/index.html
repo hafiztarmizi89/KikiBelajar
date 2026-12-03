@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiki Belajar</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#3b3a4a;--mut:#7a7890;--a:#a9c8e8;--b:#f2b5a7;--c:#b4dcc3;--d:#f6e3a8;--ok:#6fbf87;--line:#ddd8cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#26262f;--card:#33333f;--ink:#f0eee8;--mut:#b5b3c4;--line:#474757}}
+:root[data-theme="dark"]{--bg:#26262f;--card:#33333f;--ink:#f0eee8;--mut:#b5b3c4;--line:#474757}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Trebuchet MS','Comic Sans MS',system-ui,sans-serif;text-align:center}
+#app{max-width:720px;margin:auto;padding:14px}
+.btn{font:inherit;font-size:22px;padding:14px 22px;border:0;border-radius:22px;background:var(--a);color:#2b2f45;margin:6px;cursor:pointer}
+.btn.alt{background:var(--d)}.btn.sm{font-size:16px;padding:8px 14px}.btn.done{background:var(--c)}.btn:disabled{opacity:.5}
+.opt{font-size:40px;min-width:96px}.no{background:var(--b);animation:sh .3s}.hint{outline:5px solid var(--ok)}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:12px 0}
+input{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:18px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.er{color:#c0504d;min-height:1.3em}.pg{color:var(--mut)}.prompt{font-size:28px;margin:12px 0}
+.word{font-size:64px;font-weight:700;letter-spacing:4px}.big{font-size:90px}.em{font-size:36px;line-height:1.3;word-break:break-all}
+.sw{display:inline-block;width:64px;height:64px;vertical-align:middle}
+.row,.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kiki{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}.bub{background:var(--card);border-radius:18px;padding:10px 16px;font-size:20px}
+.chip{font-size:48px;touch-action:none;cursor:grab;background:var(--card);border-radius:16px;padding:8px;position:relative;user-select:none}
+.slot{min-width:120px;min-height:76px;border:3px dashed var(--mut);border-radius:16px;padding:8px;font-size:22px;display:flex;align-items:center;justify-content:center;gap:6px}
+.slot.ok{border-style:solid;border-color:var(--ok)}
+#cv{width:100%;max-width:300px;touch-action:none;background:var(--card);border-radius:20px}
+.bl{min-width:64px;min-height:80px;font-size:44px;font-weight:700;border:3px dashed var(--mut);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 3px;vertical-align:middle;cursor:pointer}.bl.f{border-style:solid;border-color:var(--ok)}.bl.x{border-color:#c0504d}.lt{font-size:44px;font-weight:700;display:inline-block;margin:0 3px}#bar{margin-bottom:6px}
+@keyframes bn{50%{transform:translateY(-10px)}}
+.nt{font-size:20px;line-height:1.75;max-width:680px;margin:auto;text-align:left}.nt h3{color:#3f8fd0;margin:1.2em 0 .4em;font-size:24px}.nt p{margin:.6em 0}.nt img{max-width:100%;border-radius:12px;display:block;margin:14px auto}.nt table{border-collapse:collapse;width:100%}.nt td{border:1px solid var(--line);padding:6px 8px}.nt ul,.nt ol{padding-left:1.4em}.nt li{margin:.3em 0}
+@media print{#bar,button{display:none}}
+</style></head><body>
+<div id="app"></div>
+<div id="bar" style="text-align:center" hidden><button id="bk" class="btn alt sm" onclick="endSess(0);lvl(LV)">⬅ Keluar</button> <b id="tm">⏱ 00:00</b> <button class="btn sm" onclick="renew()">🔄 Tukar Soalan</button><span id="nt" class="pg"></span></div>
+<script>
+const $=s=>document.querySelector(s),A=$('#app');
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,SH=a=>[...a].sort(()=>Math.random()-.5),P=a=>a[R(0,a.length-1)];
+let DB={users:{}},U=null,LV=0,CUR={};
+try{if(window.__SRVDB){DB=window.__SRVDB;DB.users=DB.users||{};if(!Object.keys(DB.users).length){try{const l=JSON.parse(localStorage.getItem('kiki'));if(l&&l.users&&Object.keys(l.users).length){DB=l;DB.__migrate=1}}catch(e){}}}else DB=JSON.parse(localStorage.getItem('kiki'))||DB}catch(e){}
+let SAVEOK=true;const save=()=>{try{localStorage.setItem('kiki',JSON.stringify(DB));SAVEOK=true}catch(e){SAVEOK=false}if(window.srvPush)srvPush()};
+
+const bk=v=>$('#bar').hidden=!v;
+const OK=['Pandai, @!','Betul! Hebat, @!','Bagus, @!'];
+let TI=null,T0=0,SN='',SC={c:0,n:0};
+const fm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function endSess(f){if(!TI)return;clearInterval(TI);TI=null;const d=Math.round((Date.now()-T0)/1000);U.l=(U.l||[]).concat({n:SN,d,f:f?1:0,sc:SC.n?SC.c+'/'+SC.n:''}).slice(-30);save()}
+const KS='<svg viewBox="0 0 100 100" width="84" height="84"><ellipse cx="36" cy="26" rx="9" ry="22" fill="#f3efe9" stroke="#cfc8bd"/><ellipse cx="64" cy="26" rx="9" ry="22" fill="#f3efe9" stroke="#cfc8bd"/><ellipse cx="36" cy="28" rx="4" ry="14" fill="#f5b9c4"/><ellipse cx="64" cy="28" rx="4" ry="14" fill="#f5b9c4"/><circle cx="50" cy="64" r="30" fill="#f3efe9" stroke="#cfc8bd"/><circle cx="40" cy="60" r="4" fill="#3b3a4a"/><circle cx="60" cy="60" r="4" fill="#3b3a4a"/><ellipse cx="50" cy="70" rx="4" ry="3" fill="#f5b9c4"/><path d="M44 76q6 5 12 0" stroke="#3b3a4a" fill="none" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="70" r="5" fill="#f9d3d9" opacity=".7"/><circle cx="68" cy="70" r="5" fill="#f9d3d9" opacity=".7"/></svg>';
+const kiki=m=>`<div class="kiki">${KS}<div class="bub">${m}</div></div>`;
+const LI=['Tahap 0 · 1–2 tahun','Tahap 1 · 3–4 tahun','Tahap 2 · 4–5 tahun','Tahap 3 · 5–6 tahun'];
+const TP=[{id:'huruf',n:'Huruf',e:'🔤'},{id:'baca',n:'Membaca',e:'📖'},{id:'tulis',n:'Menulis',e:'✏️'},{id:'eja',n:'Ejaan',e:'🧩'},{id:'kira',n:'Mengira',e:'🔢'},{id:'objek',n:'Objek, Warna & Bentuk',e:'🎨'}];
+const NS=i=>i?4:3;
+// data
+const OB=[['🐱','kucing'],['🐘','gajah'],['🐰','arnab'],['🍎','epal'],['🍌','pisang'],['🚲','basikal'],['🚗','kereta'],['🐟','ikan'],['⚽','bola'],['📖','buku'],['🌸','bunga'],['☀️','matahari'],['🐔','ayam'],['🏠','rumah']];
+const CL=[['#e57373','merah'],['#6fa8dc','biru'],['#81c784','hijau'],['#f6d365','kuning'],['#ffb74d','oren'],['#ba68c8','ungu']].map(([c,n])=>[`<span class="sw" style="background:${c};width:88px;height:44px;border-radius:12px"></span>`,n]);
+const SP=[['border-radius:50%','bulat'],['','segi empat'],['clip-path:polygon(50% 0,100% 100%,0 100%)','segi tiga'],['clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)','bintang']].map(([s,n])=>[`<span class="sw" style="background:#7aa6d6;${s}"></span>`,n]);
+const W=s=>s.split(',').map(x=>{const[a,e]=x.split(' ');return[a.split('-'),e]});
+const WP=[[],W('bo-la ⚽,bu-ku 📖,i-kan 🐟,a-yam 🐔,e-pal 🍎,su-su 🥛,ma-ta 👁️,to-pi 🧢'),W('ku-cing 🐱,ga-jah 🐘,bu-nga 🌸,pi-sang 🍌,ar-nab 🐰,ru-mah 🏠,ka-sut 👟,ba-ju 👕'),[...W('ba-si-kal 🚲,ke-re-ta 🚗,ma-ta-ha-ri ☀️,pe-lan-gi 🌈,be-lon 🎈,ka-pal 🚢'),[['Ibu','masak','nasi'],'🍚',1],[['Adik','makan','epal'],'🍎',1],[['Kucing','minum','susu'],'🐱',1]]];
+const LP=['AEIOU','ABCDEFGHIJKLM','NOPQRSTUVWXYZ'],ALL='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const TW=['A B C D E 1 2 3 4 5','F G H I J 6 7 8 9 10','a b d g m n s t 11 12 13 14 15'].map(s=>s.split(' '));
+const EM=['🍎','🍌','⭐','🐟','⚽'];
+const nums=a=>{const s=new Set([a]);[1,-1,2,10,-2,3].forEach(d=>{if(s.size<4&&a+d>=0)s.add(a+d)});return SH([...s])};
+const GEN={
+huruf:()=>SH(LP[LV-1].split('')).slice(0,4).map(L=>({t:'mcq',i:'Huruf '+L,s:'Huruf '+L,h:()=>'🔊 Dengar, pilih huruf yang betul',o:SH([L,...SH(ALL.filter(x=>x!=L)).slice(0,3)]).map(x=>x+x.toLowerCase()),a:[L+L.toLowerCase()]})),
+baca:()=>SH(WP[LV]).slice(0,4).map(w=>{const j=w[0].join(w[2]?' ':'');return{t:'baca',c:w[0],e:w[1],sent:w[2],s:j,i:j}}),
+tulis:()=>SH(TW[LV-1]).slice(0,4).map(x=>({t:'tulis',l:x,i:'Tulis '+x})),
+eja:()=>SH(WP[LV].filter(w=>!w[2])).slice(0,4).map(w=>{const Wd=w[0].join('').toUpperCase(),nb=LV>1?2:1,pos=SH([...Wd].map((_,j)=>j)).slice(0,nb).sort((a,b)=>a-b),ans=pos.map(j=>Wd[j]),st=new Set(ans);SH(ALL).forEach(c=>{if(st.size<5)st.add(c)});
+ return{t:'mcq',i:Wd,s:'Eja '+w[0].join(''),a:ans,o:SH([...st]),h:k=>`<div class="big">${w[1]}</div><div class="word">${[...Wd].map((c,j)=>{const b=pos.indexOf(j);return b<0||b<k?c:'_'}).join(' ')}</div>`}}),
+kira:()=>[0,1,2,3].map(j=>{const e=P(EM);let h,a,s;
+ if(LV==1){if(j%2){a=R(1,10);h=`<div class="em">${e.repeat(a)}</div>Berapa semuanya?`;s='Kira, berapa semuanya?'}else{const x=R(1,3),y=R(1,5-x);a=x+y;h=`<div class="em">${e.repeat(x)} + ${e.repeat(y)}</div>= ?`;s='Berapa semuanya?'}}
+ else if(LV==2){if(j%2){a=R(11,20);h=`<div class="em">${e.repeat(a)}</div>Berapa semuanya?`;s='Kira, berapa semuanya?'}else{const x=R(5,15),y=R(1,20-x);if(j==2){a=x+y;h=`${x} + ${y} = ?`;s=`${x} tambah ${y} sama dengan berapa`}else{a=x;h=`${x+y} − ${y} = ?`;s=`${x+y} tolak ${y} sama dengan berapa`}}}
+ else{const x=R(100,600),y=R(10,300);if(j%2){a=x+y;h=`${x} + ${y} = ?`;s=`${x} tambah ${y} sama dengan berapa`}else{a=x;h=`${x+y} − ${y} = ?`;s=`${x+y} tolak ${y} sama dengan berapa`}}
+ return{t:'mcq',i:LV==3?'Tambah/tolak 3 digit':'Nombor '+a,s,h:()=>h,o:nums(a).map(String),a:[String(a)]}}),
+objek:()=>[0,1,2,3].map(j=>{
+ if(LV==0){const pool=j%2?P([CL,SP]):OB,t=P(pool),ds=SH(pool.filter(x=>x!=t)).slice(0,2);return{t:'mcq',i:t[1],s:'Mana '+t[1],h:()=>`Mana ${t[1]}? 🔊`,o:SH([t,...ds]).map(x=>x[0]),a:[t[0]]}}
+ const pool=LV==1?OB:[...OB,...CL,...SP];return{t:'drag',d:SH(pool).slice(0,LV==3?4:3),s:'Seret gambar ke perkataan yang betul'}})};
+GEN.eja=()=>SH(WP[LV].filter(w=>!w[2])).slice(0,4).map(w=>{const Wd=w[0].join('').toUpperCase(),nb=LV>2?(Wd.length>6?3:2):LV>1?2:1,pos=SH([...Wd].map((_,j)=>j)).slice(0,nb).sort((a,b)=>a-b),ans=pos.map(j=>Wd[j]),t=[...ans];SH(ALL).forEach(c=>{if(t.length<ans.length+3&&!t.includes(c))t.push(c)});return{t:'eja',i:Wd,s:'Eja '+w[0].join(''),e:w[1],w:Wd,pos,ans,tiles:SH(t)}});
+// helpers
+WP[1].push(...W('ti-kus 🐭,be-bek 🦆,le-bah 🐝,ke-ju 🧀,ro-ti 🍞,te-lur 🥚'));
+WP[2].push(...W('bin-tang ⭐,lem-bu 🐄,ku-da 🐴,ba-wang 🧅,ke-tam 🦀'));
+WP[3].push(...W('pe-sa-wat ✈️,ke-re-ta-pi 🚂,ma-ka-nan 🍽️,ke-ru-si 🪑,te-le-fon 📞'),[['Ayah','baca','buku'],'📖',1],[['Ali','main','bola'],'⚽',1],[['Ibu','beli','roti'],'🍞',1],[['Adik','minum','susu'],'🥛',1]);
+TW[0].push(...'a b c d e'.split(' '));TW[1].push(...'f g h i j'.split(' '));TW[2].push(...'k p r 16 17 18 19 20'.split(' '));
+GEN.huruf=()=>[0,1,2,3].map(()=>{const L=P(LP[LV-1].split('')),l=L.toLowerCase(),v=R(0,2),oth=SH(ALL.filter(x=>x!=L)).slice(0,3);
+ if(v==0)return{t:'mcq',i:'Huruf '+L,s:'Huruf '+L,h:()=>'🔊 Dengar, pilih huruf yang betul',o:SH([L,...oth]).map(x=>x+x.toLowerCase()),a:[L+l]};
+ if(v==1)return{t:'mcq',i:'Huruf '+L,s:'Mana huruf kecil bagi '+L,h:()=>`Mana huruf kecil bagi <b>${L}</b>? 🔊`,o:SH([l,...oth.map(x=>x.toLowerCase())]),a:[l]};
+ return{t:'mcq',i:'Huruf '+L,s:'Mana huruf besar bagi '+l,h:()=>`Mana huruf besar bagi <b>${l}</b>? 🔊`,o:SH([L,...oth]),a:[L]}});
+const K=q=>q.t=='drag'?q.d.map(x=>x[1]).sort().join('|'):q.s+'|'+(q.h?q.h(0):q.i||q.l);
+function mk(t,n){const r=[],seen=new Set();for(let a=0;a<n*40&&r.length<n;a++)for(const q of GEN[t]()){const k=K(q);if(!seen.has(k)&&r.length<n){seen.add(k);r.push(q)}}
+ while(r.length<n)r.push(...GEN[t]().slice(0,n-r.length));return SH(r)}
+const NQ=i=>(U.q||{})[i]||5,sc=ok=>{SC.n++;if(ok)SC.c++};
+const qsel=i=>`<div class="card">Jumlah soalan: ${[5,10,15,20,50,100].map(x=>`<button class="btn sm${NQ(i)==x?' done':''}" onclick="setq(${i},${x})">${x}</button>`).join('')}</div>`;
+function setq(i,x){U.q=U.q||{};U.q[i]=x;save();lvl(i)}
+function fin(){const g=SC.n>0,p=g?Math.round(SC.c/SC.n*100):0,w=g&&p>=80;if(w){U.r=(U.r||0)+1;save()}
+ const m=w?`Hebat, ${U.nick}! Kamu dapat hadiah!`:`Tahniah, ${U.nick}! Terus berlatih ya.`;say(m);
+ A.innerHTML=kiki(m)+(g?`<div class="card"><div class="big">${w?'🏆':'⭐'}</div><div class="word">${SC.c}/${SC.n}</div><p>Markah: <b>${p}%</b></p>${w?'<div class="em" style="animation:bn 1s infinite">🎉🌟🎈🌟🎉</div><p>Hadiah: 1 piala 🏆</p>':''}</div>`:'<p>Latihan membaca dan menulis tiada markah. Hebat!</p>')+`<button class="btn" onclick="lvl(${LV})">Seterusnya ➜</button>`}
+function rr(){A.innerHTML=kiki('Padam semua data laporan?')+'<p>Kemajuan, masa belajar, sesi dan hadiah akan dipadam.</p><button class="btn alt" onclick="U.s={};U.l=[];U.t=0;U.p={};U.r=0;save();report()">Ya, reset</button><button class="btn" onclick="report()">Batal</button>'}
+function rec(k,ok){const s=U.s[k]||(U.s[k]={g:0,b:0});ok?s.g++:s.b++;save()}
+const hd=(i,n)=>`<div class="pg">${i}/${n}</div>`;
+// screens
+function login(){bk(0);A.innerHTML=kiki('Hai! Saya Kiki. Jom belajar!')+`<div class="card"><input id="u" placeholder="Nama pengguna" autocapitalize="off"><input id="p" type="password" placeholder="Kata laluan"><input id="n" placeholder="Nama panggilan (untuk daftar baharu)"><input id="rp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit ibu bapa atau guru (daftar baharu)"><select id="rt" style="width:100%;padding:12px;font:inherit;font-size:18px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"><option value="0">Pra-Sekolah</option><option value="1">Tahun 1</option><option value="2">Tahun 2</option><option value="3">Tahun 3</option><option value="4">Tahun 4</option><option value="5">Tahun 5</option><option value="6">Tahun 6</option></select><select id="ra" style="width:100%;padding:12px;font:inherit;font-size:18px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"><option value="srk">SRK</option><option value="sra">SRA</option><option value="dua">SRK dan SRA</option></select><div id="er" class="er"></div><button class="btn" onclick="enter(0)">Masuk</button><button class="btn alt" onclick="enter(1)">Daftar</button><div class="pg">Versi 2.6</div></div>`}
+function enter(reg){const u=$('#u').value.trim().toLowerCase(),p=$('#p').value,n=$('#n').value.trim(),er=$('#er');
+ if(!u||!p){er.textContent='Sila isi nama pengguna dan kata laluan.';return}
+ if(reg){if(DB.users[u]){er.textContent='Nama pengguna sudah ada.';return}if(!n){er.textContent='Sila isi nama panggilan.';return}const pn=$('#rp').value;if(!/^\d{4}$/.test(pn)){er.textContent='Tetapkan PIN 4 digit untuk ibu bapa atau guru.';return}DB.users[u]=U={u,pw:p,nick:n,pin:pn,yr:+$('#rt').value,al:$('#ra').value,p:{},s:{},t:0};save()}
+ else{const x=DB.users[u];if(!x||x.pw!==p){er.textContent='Nama pengguna atau kata laluan salah.';return}U=x}
+ U.sc=U.sc||{};U.st=U.st||{};GY=U.yr>0?U.yr:1;say('Hai '+U.nick);home()}
+function pre(){bk(0);A.innerHTML=kiki(`Hai, ${U.nick}! Pilih tahap ya.${U.r?' 🏆 '+U.r:''}`)+`<div class="grid">${LI.map((l,i)=>`<button class="btn" onclick="lvl(${i})">${l}</button>`).join('')}</div><button class="btn alt" onclick="home()">⬅ Menu utama</button><button class="btn alt" onclick="report()">📋 Laporan Pra-Sekolah</button><button class="btn alt" onclick="U=null;login()">Keluar</button>`}
+function lvl(i){LV=i;bk(0);speechSynthesis&&speechSynthesis.cancel();const tl=TP.filter(t=>i>0||t.id=='objek');
+ A.innerHTML=`<button class="btn alt sm" onclick="pre()">⬅</button><h2>${LI[i]}</h2>`+qsel(i)+tl.map(t=>{const d=U.p[i+':'+t.id]||0;return`<div class="card"><b>${t.e} ${t.n}</b><div class="row">${[...Array(NS(i))].map((_,s)=>s<=d?`<button class="btn sm${s<d?' done':''}" onclick="run('${t.id}',${s})">${s<d?'⭐':s+1}</button>`:`<button class="btn sm" disabled>🔒</button>`).join('')}</div></div>`}).join('')}
+function run(t,s){endSess(0);CT=t;CS=s;bk(1);SN=LI[LV]+' · '+TP.find(x=>x.id==t).n+' · Aktiviti '+(s+1);T0=Date.now();$('#tm').textContent='⏱ 00:00';TI=setInterval(()=>{$('#tm').textContent='⏱ '+fm(Math.round((Date.now()-T0)/1000))},1000);SC={c:0,n:0};const qs=mk(t,NQ(LV)),n=qs.length;let i=0;$('#nt').textContent=n<NQ(LV)?' · hanya '+n+' soalan unik':'';
+ const nx=()=>{if(i>=n){const k=LV+':'+t;U.p[k]=Math.max(U.p[k]||0,s+1);endSess(1);bk(0);fin();return}
+  const q=qs[i++];CUR=q;ENG[q.t](q,nx,i,n)};nx()}
+function mcq(q,nx,i,n){let k=0,bad=0;const o=q.o;
+ const draw=()=>{A.innerHTML=`${hd(i,n)}<div class="prompt">${q.h(k)}</div><button class="btn alt sm" onclick="say(CUR.s)">🔊</button><div class="row">${o.map((x,j)=>`<button class="btn opt" data-j="${j}">${x}</button>`).join('')}</div>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+   if(o[j]===q.a[k]){say(P(OK).replace('@',U.nick));if(++k>=q.a.length){rec(q.i,bad==0);sc(bad==0);setTimeout(nx,900)}else draw()}
+   else{bad++;b.classList.add('no');say('Cuba lagi ya, '+U.nick);if(bad>=2)A.querySelectorAll('.opt')[o.indexOf(q.a[k])].classList.add('hint')}})};
+ draw();say(q.s)}
+function eja(q,nx,i,n){let bad=0;
+ const draw=()=>{A.innerHTML=`${hd(i,n)}<div class="big">${q.e}</div><div class="prompt">Seret huruf ke petak kosong</div><div>${[...q.w].map((c,j)=>q.pos.includes(j)?`<span class="bl" data-j="${j}"></span>`:`<span class="lt">${c}</span>`).join('')}</div><br><div class="row">${q.tiles.map(c=>`<div class="chip" data-c="${c}">${c}</div>`).join('')}</div><div><button class="btn alt sm" onclick="say(CUR.s)">🔊</button><button class="btn" id="hn">Hantar</button></div><div id="rs" class="er"></div>`;
+  A.querySelectorAll('.chip').forEach(c=>{c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY;c.style.zIndex=9;
+   c.onpointermove=m=>{c.style.transform=`translate(${m.clientX-sx}px,${m.clientY-sy}px)`};
+   c.onpointerup=m=>{c.onpointermove=c.onpointerup=null;c.style.pointerEvents='none';const t=document.elementFromPoint(m.clientX,m.clientY);c.style.pointerEvents='';const b=t&&t.closest('.bl');
+    if(b&&!b.dataset.c){b.dataset.c=c.dataset.c;b.textContent=c.dataset.c;b.classList.add('f');c.style.display='none';c.dataset.u=b.dataset.j}else{c.style.transform='';c.style.zIndex=''}}}});
+  A.querySelectorAll('.bl').forEach(b=>b.onclick=()=>{if(!b.dataset.c)return;const c=A.querySelector(`.chip[data-u="${b.dataset.j}"]`);if(c){c.style.display='';c.style.transform='';c.style.zIndex='';delete c.dataset.u}delete b.dataset.c;b.textContent='';b.classList.remove('f','x')});
+  $('#hn').onclick=()=>{const bl=[...A.querySelectorAll('.bl')],rs=$('#rs');
+   if(bl.some(b=>!b.dataset.c)){rs.textContent='Isi semua petak dahulu ya.';say('Isi semua petak dahulu ya');return}
+   if(bl.every((b,k)=>b.dataset.c===q.ans[k])){say(P(OK).replace('@',U.nick));rec(q.i,bad==0);sc(bad==0);rs.style.color='var(--ok)';rs.textContent='✓ Betul!';setTimeout(nx,1000)}
+   else{bad++;bl.forEach((b,k)=>b.classList.toggle('x',b.dataset.c!==q.ans[k]));rs.textContent='Belum betul. Cuba lagi!';say('Cuba lagi ya, '+U.nick);setTimeout(()=>{draw();if(bad>=2)$('#rs').textContent='Petunjuk: '+q.w},1400)}}};
+ draw();say(q.s)}
+function baca(q,nx,i,n){const C=['#e0675a','#3f8fd0','#3fa56b','#c58a00'];
+ A.innerHTML=`${hd(i,n)}<div class="big">${q.e}</div><div class="word">${q.c.map((x,j)=>`<span style="color:${C[j%4]}" onclick="say('${x}')">${x}</span>`).join(q.sent?' ':'')}</div><button class="btn alt sm" onclick="say(CUR.s)">🔊</button><div><button class="btn" id="nx">Seterusnya ➜</button></div>`;
+ say(q.s);$('#nx').onclick=()=>{rec(q.i,1);nx()}}
+function tulis(q,nx,i,n){A.innerHTML=`${hd(i,n)}<p>Jejak <b>${q.l}</b> dengan jari</p><canvas id="cv" width="300" height="300"></canvas><div class="row"><button class="btn alt" id="cl">Padam</button><button class="btn" id="ok">Siap ✓</button></div>`;
+ const c=$('#cv'),x=c.getContext('2d');
+ const gh=()=>{x.clearRect(0,0,300,300);x.font='bold 200px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(130,130,150,.3)';x.fillText(q.l,150,165)};gh();
+ x.lineWidth=16;x.lineCap=x.lineJoin='round';x.strokeStyle='#5b8fd0';let d=0;
+ const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+ c.onpointerdown=e=>{d=1;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b);x.stroke()};
+ c.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};c.onpointerup=()=>d=0;
+ $('#cl').onclick=gh;$('#ok').onclick=()=>{rec(q.i,1);say(P(OK).replace('@',U.nick));setTimeout(nx,700)};say('Jejak '+q.l)}
+EM.push('🍓','🚗','🌸','🐥','🍪');
+TW[0].push(...'I O U i o u 0'.split(' '));TW[1].push(...'K L M k l m ba be bi bo bu ka ke ki ko ku'.split(' '));TW[2].push(...'N O Q S T U V W X Y Z q u v w x y z 21 22 23 24 25 26 27 28 29 30 ma me mi mo mu sa se si so su ta te ti to tu'.split(' '));
+const GD={},GT=`A:↗ naik ke puncak ➜ ↘ turun ➜ garis tengah
+B:↓ garis lurus ➜ lengkung atas ➜ lengkung bawah
+C:mula kanan atas ➜ ↶ lengkung ke kiri dan bawah
+D:↓ garis lurus ➜ lengkung besar ke kanan dan kembali
+E:↓ garis lurus ➜ tiga garis ke kanan
+F:↓ garis lurus ➜ garis atas ➜ garis tengah
+G:↶ lengkung seperti C ➜ garis ke tengah
+H:↓ garis kiri ➜ ↓ garis kanan ➜ garis tengah
+I:➜ garis atas ➜ ↓ garis tengah ➜ garis bawah
+J:↓ garis ke bawah ➜ ↶ lengkung kiri
+K:↓ garis lurus ➜ ↖ ke tengah ➜ ↘ ke kanan bawah
+L:↓ garis lurus ➜ garis ke kanan di bawah
+M:↓ garis kiri ➜ ↘ ke tengah ➜ ↗ naik ➜ ↓ garis kanan
+N:↓ garis kiri ➜ ↘ serong ➜ ↑ garis kanan
+O:mula atas ➜ ↶ bulatan melawan arah jam
+P:↓ garis lurus ➜ lengkung kanan di atas
+Q:↶ bulatan seperti O ➜ ↘ garis kecil di bawah
+R:↓ garis lurus ➜ lengkung atas ➜ ↘ kaki
+S:mula kanan atas ➜ ↶ lengkung kiri ➜ ↷ lengkung kanan bawah
+T:➜ garis atas ➜ ↓ garis tengah
+U:↓ turun kiri ➜ ↷ lengkung bawah ➜ ↑ naik kanan
+V:↘ turun ke tengah ➜ ↗ naik ke kanan
+W:↘ ↗ ↘ ↗ zig-zag empat garis
+X:↘ garis serong ➜ ↙ garis menyilang
+Y:↘ ke tengah ➜ ↙ ke tengah ➜ ↓ turun
+Z:➜ garis atas ➜ ↙ serong ➜ garis bawah
+a:↶ bulatan kecil ➜ ↓ garis kanan
+b:↓ garis tinggi ➜ bulatan di kanan
+c:mula kanan ➜ ↶ lengkung ke kiri dan bawah
+d:↶ bulatan kecil ➜ ↓ garis tinggi di kanan
+e:➜ garis tengah ➜ ↶ lengkung atas dan bawah
+f:↶ lengkung atas ➜ ↓ turun ➜ garis silang
+g:↶ bulatan kecil ➜ ↓ turun ➜ ↶ ekor
+h:↓ garis tinggi ➜ ↗ lengkung kanan ➜ ↓ turun
+i:↓ garis pendek ➜ titik di atas
+j:↓ turun ➜ ↶ lengkung kecil ➜ titik di atas
+k:↓ garis tinggi ➜ ↖ ke tengah ➜ ↘ ke kanan bawah
+l:↓ garis lurus ke bawah
+m:↓ garis kiri ➜ ↗ lengkung ➜ ↓ turun ➜ ↗ lengkung ➜ ↓ turun
+n:↓ garis kiri ➜ ↗ lengkung kanan ➜ ↓ turun
+o:↶ bulatan kecil melawan arah jam
+p:↓ garis ke bawah ➜ bulatan di kanan atas
+q:↶ bulatan kecil ➜ ↓ garis kanan ke bawah
+r:↓ garis kiri ➜ ↗ lengkung kecil
+s:mula kanan atas ➜ ↶ kiri ➜ ↷ kanan bawah
+t:↓ garis tengah ➜ garis silang di atas
+u:↓ turun kiri ➜ ↷ lengkung ➜ ↑ naik ➜ ↓ turun
+v:↘ turun ke tengah ➜ ↗ naik ke kanan
+w:↘ ↗ ↘ ↗ zig-zag
+x:↘ garis serong ➜ ↙ garis menyilang
+y:↘ garis kiri ➜ ↙ garis kanan panjang
+z:➜ garis atas ➜ ↙ serong ➜ garis bawah
+0:mula atas ➜ ↶ bulatan lonjong
+1:↓ garis lurus ke bawah
+2:↷ lengkung kanan ➜ ↙ serong ➜ garis bawah ke kanan
+3:↷ lengkung atas ➜ ↷ lengkung bawah
+4:↙ serong ➜ garis ke kanan ➜ ↓ garis lurus
+5:➜ garis atas ➜ ↓ turun ➜ ↷ lengkung bawah
+6:↙ lengkung turun ➜ ↶ bulatan bawah
+7:➜ garis atas ➜ ↙ serong turun
+8:↶ bulatan atas ➜ ↷ bulatan bawah
+9:↶ bulatan atas ➜ ↓ garis lurus`;
+GT.split('\n').forEach(l=>{GD[l[0]]=l.slice(2)});
+const gd=s=>[...s].map(c=>GD[c]?(s.length>1?c+': ':'')+GD[c]:'').filter(Boolean).join(' | ')||'ikut garisan pudar';
+GEN.huruf=()=>[0,1,2,3].map(()=>{const L=P(LP[LV-1].split('')),l=L.toLowerCase(),v=R(0,7),oth=SH(ALL.filter(x=>x!=L)).slice(0,3),M=(s,h,o,a)=>({t:'mcq',i:'Huruf '+a[0].toUpperCase(),s,h:()=>h,o:SH(o),a:[a]}),dn=()=>M('Huruf '+L,'🔊 Dengar, pilih huruf yang betul',[L,...oth].map(x=>x+x.toLowerCase()),L+l);
+ if(v==0)return dn();
+ if(v==1)return M('Mana huruf kecil bagi '+L,`Mana huruf kecil bagi <b>${L}</b>? 🔊`,[l,...oth.map(x=>x.toLowerCase())],l);
+ if(v==2)return M('Mana huruf besar bagi '+l,`Mana huruf besar bagi <b>${l}</b>? 🔊`,[L,...oth],L);
+ if(v<5||v>6){const w=P(WP[LV].filter(x=>!x[2])),j=w[0].join(''),c=(v==3?j[0]:v==4?j[j.length-1]:j[1]).toUpperCase(),t=v==3?'pertama':v==4?'akhir':'kedua';return M(`Huruf ${t} ${j}`,`<div class="big">${w[1]}</div>Huruf ${t} bagi <b>${j}</b>? 🔊`,[c,...SH(ALL.filter(x=>x!=c)).slice(0,3)],c)}
+ const k=ALL.indexOf(L),a=ALL[v==5?k+1:k-1];if(!a)return dn();const t=v==5?'selepas':'sebelum';
+ return M(`Huruf ${t} ${L}`,`Apakah huruf ${t} <b>${L}</b>? 🔊`,[a,...SH(ALL.filter(x=>x!=a)).slice(0,3)],a)});
+GEN.baca=()=>[0,1,2,3].map(()=>{const p=WP[LV],w=P(p),j=w[0].join(w[2]?' ':''),v=R(0,2),ds=SH(p.filter(x=>x!=w)).slice(0,2),C=['#e0675a','#3f8fd0','#3fa56b','#c58a00'],cw=w[0].map((x,k)=>`<span style="color:${C[k%4]}">${x}</span>`).join(w[2]?' ':'');
+ if(v==0)return{t:'baca',c:w[0],e:w[1],sent:w[2],s:j,i:j};
+ if(v==1)return{t:'mcq',i:j,s:'Pilih gambar bagi '+j,h:()=>`<div class="word">${cw}</div>Mana gambarnya? 🔊`,o:SH([w[1],...ds.map(x=>x[1])]),a:[w[1]]};
+ return{t:'mcq',i:j,s:'Mana perkataan bagi gambar ini',h:()=>`<div class="big">${w[1]}</div>Mana perkataannya? 🔊`,o:SH([j,...ds.map(x=>x[0].join(x[2]?' ':''))]),a:[j]}});
+function tulis(q,nx,i,n){let bad=0;const L=q.l;
+ A.innerHTML=`${hd(i,n)}<p>Tulis <b>${L}</b> mengikut garisan</p><div class="card" style="font-size:18px">➜ ${gd(L)}</div><canvas id="cv" width="300" height="300"></canvas><div class="row"><button class="btn alt" id="cl">Padam</button><button class="btn" id="ok">Semak ✓</button></div><div id="rs" class="er"></div>`;
+ const c=$('#cv'),x=c.getContext('2d'),ic=document.createElement('canvas');ic.width=ic.height=300;const ix=ic.getContext('2d');
+ const fnt=g=>{g.font='bold 200px sans-serif';g.textAlign='center';g.textBaseline='middle'};
+ const gh=()=>{x.clearRect(0,0,300,300);fnt(x);x.fillStyle='rgba(130,130,150,.3)';x.fillText(L,150,165);ix.clearRect(0,0,300,300)};gh();
+ [x,ix].forEach(g=>{g.lineWidth=16;g.lineCap=g.lineJoin='round';g.strokeStyle='#5b8fd0'});
+ let d=0;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+ c.onpointerdown=e=>{d=1;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);[x,ix].forEach(g=>{g.beginPath();g.moveTo(a,b);g.lineTo(a+.1,b);g.stroke()})};
+ c.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);[x,ix].forEach(g=>{g.lineTo(a,b);g.stroke()})};c.onpointerup=()=>d=0;
+ const grid=cv=>{const s=document.createElement('canvas');s.width=s.height=60;const g=s.getContext('2d');g.drawImage(cv,0,0,60,60);const D=g.getImageData(0,0,60,60).data,r=[];for(let k=0;k<3600;k++)if(D[k*4+3]>60)r.push(k);return new Set(r)};
+ const dil=(S,r)=>{const o=new Set();S.forEach(k=>{const a=k%60,b=(k-a)/60;for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){const p=a+u,w=b+v;if(p>=0&&p<60&&w>=0&&w<60)o.add(w*60+p)}});return o};
+ const tp=document.createElement('canvas');tp.width=tp.height=300;const tg=tp.getContext('2d');fnt(tg);tg.fillStyle='#000';tg.fillText(L,150,165);
+ $('#cl').onclick=gh;
+ $('#ok').onclick=()=>{const G=grid(tp),I=grid(ic),rs=$('#rs');if(!I.size){rs.textContent='Sila tulis dahulu ya.';return}
+  const Gd=dil(G,3),Id=dil(I,3);let a=0,b=0;G.forEach(k=>{if(Id.has(k))a++});I.forEach(k=>{if(Gd.has(k))b++});
+  const p=Math.round(Math.min(a/G.size,b/I.size)*100);
+  if(p>=90){say(P(OK).replace('@',U.nick));rec(q.i,bad==0);sc(bad==0);rs.style.color='var(--ok)';rs.textContent='✓ Sama '+p+'%';setTimeout(nx,1200)}
+  else{bad++;rs.textContent='Sama '+p+'%. Perlu 90%. Cuba lagi mengikut garisan!';say('Cuba lagi ya, '+U.nick);setTimeout(gh,1400)}};
+ say('Tulis '+L)}
+WP[1].push(...W('ka-ki 🦶,gi-gi 🦷,na-si 🍚,ko-pi ☕,ma-du 🍯,a-pi 🔥,ka-tak 🐸,u-lar 🐍,a-wan ☁️,hu-jan 🌧️,bu-lan 🌙,po-kok 🌳,pa-tung 🧸,ka-til 🛏️,lam-pu 💡,pin-tu 🚪,o-ren 🍊,lo-bak 🥕,ba-tu 🪨,ta-ngan 🖐️'));
+WP[2].push(...W('an-jing 🐶,bu-rung 🐦,he-lang 🦅,je-rung 🦈,so-tong 🐙,si-nga 🦁,mo-nyet 🐒,ang-gur 🍇,na-nas 🍍,mang-ga 🥭,ja-gung 🌽,ken-tang 🥔,bis-kut 🍪,kun-ci 🔑,ting-kap 🪟,pen-sel ✏️,hi-dung 👃,mu-lut 👄,om-bak 🌊,pu-lau 🏝️,gu-nung ⛰️,te-li-nga 👂'));
+WP[3].push(...W('bu-a-ya 🐊,ha-ri-mau 🐯,be-ru-ang 🐻,ra-ma-ra-ma 🦋,ku-ra-ku-ra 🐢,tem-bi-kai 🍉,to-ma-to 🍅,se-lu-ar 👖,ha-di-ah 🎁,he-li-kop-ter 🚁,mo-to-si-kal 🛵,te-le-vi-syen 📺,kom-pu-ter 💻,ka-me-ra 📷,pa-yung 🌂,se-pa-tu 👞,ba-te-ri 🔋,se-mut 🐜,pe-li-kan 🦩,sa-yur 🥬'));
+WP[2]=[...WP[1],...WP[2]];WP[3]=[...WP[2],...WP[3]];
+TW[1]=[...new Set([...TW[0],...TW[1]])];TW[2]=[...new Set([...TW[1],...TW[2]])];TW[0]=[...new Set(TW[0])];
+const UQ={};let CT='',CS=0;
+function mk(t,n){const u=UQ[t+LV]||(UQ[t+LV]=new Set()),r=[],seen=new Set(),pass=ex=>{for(let a=0;a<6000&&r.length<n;a++)for(const q of GEN[t]()){const k=K(q);if(r.length<n&&!seen.has(k)&&!(ex&&u.has(k))){seen.add(k);r.push(q)}}};
+ pass(1);if(r.length<n){u.clear();r.forEach(q=>u.add(K(q)));pass(0)}
+ r.forEach(q=>u.add(K(q)));return SH(r)}
+function renew(){clearInterval(TI);TI=null;run(CT,CS)}
+const SUB={srk:[['bm','Bahasa Melayu'],['bi','Bahasa Inggeris'],['mat','Matematik'],['sains','Sains'],['pi','Pendidikan Islam'],['moral','Pendidikan Moral'],['sejarah','Sejarah',0,4],['rbt','Reka Bentuk dan Teknologi',0,4]],sra:[['quran','Al-Quran dan Tajwid'],['akidah','Akidah'],['ibadah','Ibadah (Feqah)'],['sirah','Sirah'],['adab','Adab (Akhlak)'],['hadis','Hadis'],['jawi','Jawi dan Khat'],['arab','Bahasa Arab']]},MN={srk:'Sekolah Rendah Kebangsaan (KSSR)',sra:'Sekolah Rendah Agama'},GN=['','Tambah dan tolak dalam lingkungan 100.','Tambah dan tolak dalam lingkungan 1 000, serta sifir 2, 4, 5 dan 10.','Tambah dan tolak dalam lingkungan 10 000, serta sifir hingga 10.'];
+const BKT=`#srk|bm|1|Suku kata|Setiap perkataan dipecahkan kepada suku kata, contohnya bo-la.
+Berapakah suku kata dalam perkataan bola?|2|1|3|bo-la ada dua suku kata.
+Berapakah suku kata dalam perkataan kucing?|2|3|1|ku-cing ada dua suku kata.
+Berapakah suku kata dalam perkataan matahari?|4|2|3|ma-ta-ha-ri ada empat suku kata.
+Berapakah suku kata dalam perkataan buku?|2|1|3|bu-ku ada dua suku kata.
+#srk|bm|2|Lawan kata|Lawan kata ialah perkataan yang bertentangan makna.
+Apakah lawan kata bagi besar?|kecil|tinggi|luas|Lawan kata besar ialah kecil.
+Apakah lawan kata bagi panas?|sejuk|hangat|kering|Lawan kata panas ialah sejuk.
+Apakah lawan kata bagi tinggi?|rendah|besar|jauh|Lawan kata tinggi ialah rendah.
+#srk|bm|3|Jenis kata|Kata nama menamakan benda, kata kerja menunjukkan perbuatan, kata sifat menerangkan sifat.
+Yang manakah kata kerja?|makan|buku|merah|Makan menunjukkan perbuatan.
+Yang manakah kata nama?|kucing|berlari|cantik|Kucing ialah nama haiwan.
+Yang manakah kata sifat?|cantik|menulis|meja|Cantik menerangkan sifat.
+#srk|bi|1|Colours and animals|Learn colours and animal names in English.
+What colour is a banana?|Yellow|Blue|Red|Bananas are yellow.
+Which one is an animal?|Cat|Table|Book|A cat is an animal.
+Which number comes after three?|Four|Two|Five|Four comes after three.
+#srk|bi|2|Present continuous|Use is, am or are with a verb ending in ing for actions happening now.
+She ___ reading a book now.|is|are|am|Use is with she.
+They ___ playing football.|are|is|am|Use are with they.
+I ___ eating lunch.|am|is|are|Use am with I.
+#srk|bi|3|Was and were|Use was or were to talk about the past.
+I ___ at home yesterday.|was|were|is|Use was with I.
+They ___ at school yesterday.|were|was|am|Use were with they.
+She ___ happy yesterday.|was|were|are|Use was with she.
+#srk|mat|1|Wang dan ruang|Satu ringgit ada 100 sen. Segi tiga mempunyai tiga sisi.
+Berapakah sen dalam RM1?|100|10|50|RM1 ialah 100 sen.
+Berapakah sisi sebuah segi tiga?|3|4|2|Segi tiga mempunyai tiga sisi.
+Satu per dua juga dipanggil?|setengah|suku|tiga suku|Satu per dua ialah setengah.
+#srk|mat|2|Masa|Seminggu ada 7 hari dan setahun ada 12 bulan.
+Berapakah hari dalam seminggu?|7|5|10|Seminggu ada tujuh hari.
+Berapakah bulan dalam setahun?|12|10|11|Setahun ada dua belas bulan.
+#srk|mat|3|Sudut|Sudut tegak ialah 90 darjah. Garis seranjang bertemu pada sudut tegak.
+Berapakah darjah sudut tegak?|90|60|180|Sudut tegak ialah 90 darjah.
+Dua garis seranjang bertemu pada sudut?|90 darjah|45 darjah|180 darjah|Garis seranjang bertemu pada sudut tegak.
+#srk|sains|1|Organ deria|Mata untuk melihat, telinga untuk mendengar, hidung untuk menghidu, lidah untuk merasa.
+Organ untuk melihat ialah?|mata|telinga|hidung|Mata digunakan untuk melihat.
+Telinga digunakan untuk?|mendengar|melihat|menghidu|Telinga digunakan untuk mendengar.
+Hidung digunakan untuk?|menghidu|merasa|melihat|Hidung digunakan untuk menghidu.
+Lidah digunakan untuk?|merasa|mendengar|menghidu|Lidah digunakan untuk merasa.
+#srk|sains|2|Tumbuhan dan haiwan|Tumbuhan memerlukan air, cahaya matahari dan udara. Ada haiwan bertelur dan ada yang beranak.
+Tumbuhan memerlukan air, cahaya dan?|udara|plastik|gula|Tumbuhan memerlukan air, cahaya matahari dan udara.
+Yang manakah haiwan bertelur?|ayam|kucing|lembu|Ayam bertelur.
+Yang manakah haiwan beranak?|kucing|ayam|katak|Kucing beranak.
+#srk|sains|3|Pemakanan haiwan dan angkasa|Herbivor makan tumbuhan, karnivor makan daging, omnivor makan kedua-duanya.
+Haiwan yang makan tumbuhan sahaja ialah?|herbivor|karnivor|omnivor|Herbivor makan tumbuhan sahaja.
+Haiwan yang makan daging sahaja ialah?|karnivor|herbivor|omnivor|Karnivor makan daging sahaja.
+Matahari ialah?|bintang|planet|bulan|Matahari ialah bintang.
+#srk|pi|1|Rukun Islam|Rukun Islam ada lima. Solat fardhu lima waktu sehari semalam.
+Berapakah rukun Islam?|5|6|4|Rukun Islam ada lima.
+Rukun Islam yang pertama ialah?|mengucap dua kalimah syahadah|berpuasa|menunaikan zakat|Rukun Islam yang pertama ialah mengucap dua kalimah syahadah.
+Berapa kali solat fardhu sehari semalam?|5|3|7|Solat fardhu lima kali sehari semalam.
+#srk|pi|2|Solat|Solat dimulakan dengan takbiratulihram dan diakhiri dengan salam.
+Solat dimulakan dengan?|takbiratulihram|salam|sujud|Solat dimulakan dengan takbiratulihram.
+Berapakah rakaat solat Subuh?|2|3|4|Solat Subuh dua rakaat.
+Kitab suci umat Islam ialah?|Al-Quran|Taurat|Injil|Al-Quran ialah kitab suci umat Islam.
+#srk|pi|3|Azan dan puasa|Azan menandakan masuk waktu solat. Puasa Ramadan wajib bagi umat Islam yang cukup syarat.
+Azan dilaungkan untuk?|menandakan masuk waktu solat|memulakan puasa|menutup solat|Azan menandakan masuk waktu solat.
+Orang yang melaungkan azan ialah?|muazin|imam|khatib|Muazin melaungkan azan.
+Puasa wajib dilakukan pada bulan?|Ramadan|Syawal|Rejab|Puasa wajib dilakukan pada bulan Ramadan.
+#sra|akidah|1|Rukun iman|Rukun iman ada enam. Yang pertama ialah beriman kepada Allah.
+Berapakah rukun iman?|6|5|7|Rukun iman ada enam.
+Rukun iman yang pertama ialah?|beriman kepada Allah|beriman kepada kitab|beriman kepada hari kiamat|Rukun iman yang pertama ialah beriman kepada Allah.
+Rasul yang terakhir ialah?|Nabi Muhammad SAW|Nabi Isa AS|Nabi Musa AS|Nabi Muhammad SAW ialah rasul yang terakhir.
+#sra|akidah|2|Kitab dan malaikat|Allah menurunkan kitab kepada rasul. Malaikat Jibril menyampaikan wahyu.
+Kitab yang diturunkan kepada Nabi Muhammad SAW ialah?|Al-Quran|Taurat|Zabur|Al-Quran diturunkan kepada Nabi Muhammad SAW.
+Malaikat yang menyampaikan wahyu ialah?|Jibril|Mikail|Israfil|Jibril menyampaikan wahyu.
+Al-Khaliq bermaksud?|Maha Pencipta|Maha Pengampun|Maha Mengetahui|Al-Khaliq bermaksud Maha Pencipta.
+#sra|akidah|3|Hari kiamat dan nama Allah|Kita beriman kepada hari kiamat serta qada dan qadar.
+Beriman kepada hari kiamat ialah beriman bahawa?|dunia akan berakhir|dunia kekal selamanya|manusia tidak dihisab|Dunia akan berakhir pada hari kiamat.
+Ar-Rahman bermaksud?|Maha Pemurah|Maha Pencipta|Maha Mengetahui|Ar-Rahman bermaksud Maha Pemurah.
+Qada dan qadar ialah?|ketentuan Allah|kebetulan|pilihan manusia sahaja|Qada dan qadar ialah ketentuan Allah.
+#sra|ibadah|1|Bersuci dan solat|Istinjak ialah membersihkan diri selepas membuang air. Wuduk dilakukan sebelum solat.
+Wuduk dilakukan sebelum?|solat|makan|tidur|Wuduk dilakukan sebelum solat.
+Istinjak ialah?|membersihkan diri selepas membuang air|mandi wajib|mengambil wuduk|Istinjak ialah membersihkan diri selepas membuang air.
+Berapa solat fardhu sehari semalam?|5|3|6|Solat fardhu lima kali sehari semalam.
+#sra|ibadah|2|Rukun solat dan mandi wajib|Niat ialah rukun solat yang pertama.
+Rukun solat yang pertama ialah?|niat|salam|sujud|Niat ialah rukun solat yang pertama.
+Berapakah rakaat solat Maghrib?|3|2|4|Solat Maghrib tiga rakaat.
+Mandi wajib perlu meratakan air ke?|seluruh badan|tangan sahaja|kaki sahaja|Air perlu rata ke seluruh badan.
+#sra|ibadah|3|Puasa, azan dan iqamah|Iqamah dilaungkan sebelum solat berjemaah bermula.
+Hukum puasa Ramadan ialah?|wajib|sunat|harus|Puasa Ramadan hukumnya wajib.
+Iqamah dilaungkan?|sebelum solat berjemaah bermula|selepas solat|semasa berbuka puasa|Iqamah dilaungkan sebelum solat berjemaah bermula.
+Azan bertujuan?|menandakan masuk waktu solat|menutup solat|memulakan puasa|Azan menandakan masuk waktu solat.
+#sra|sirah|1|Nabi Muhammad SAW|Nabi Muhammad SAW dilahirkan di Makkah. Ayah baginda Abdullah dan ibu baginda Aminah.
+Nabi Muhammad SAW dilahirkan di?|Makkah|Madinah|Mesir|Nabi Muhammad SAW dilahirkan di Makkah.
+Nama ayah Nabi Muhammad SAW ialah?|Abdullah|Abu Talib|Abu Lahab|Ayah baginda bernama Abdullah.
+Nama ibu Nabi Muhammad SAW ialah?|Aminah|Khadijah|Aisyah|Ibu baginda bernama Aminah.
+#sra|sirah|2|Zaman kanak-kanak Nabi|Nabi dijaga oleh datuk dan bapa saudara baginda. Baginda digelar Al-Amin.
+Gelaran Nabi Muhammad SAW sebelum kerasulan ialah?|Al-Amin|Al-Faruq|Al-Siddiq|Baginda digelar Al-Amin, orang yang dipercayai.
+Nabi dijaga oleh datuknya iaitu?|Abdul Muttalib|Abu Bakar|Umar|Abdul Muttalib menjaga baginda selepas ibunya wafat.
+Bapa saudara yang menjaga Nabi ialah?|Abu Talib|Abu Lahab|Abu Jahal|Abu Talib menjaga baginda.
+#sra|sirah|3|Kerasulan|Wahyu pertama diterima di Gua Hira. Dakwah bermula secara sembunyi-sembunyi.
+Wahyu pertama diturunkan di?|Gua Hira|Masjid Nabawi|Padang Arafah|Wahyu pertama diturunkan di Gua Hira.
+Malaikat yang menyampaikan wahyu ialah?|Jibril|Mikail|Israfil|Jibril menyampaikan wahyu kepada Nabi.
+Dakwah Nabi pada awalnya dilakukan secara?|sembunyi-sembunyi|terbuka|dalam peperangan|Dakwah bermula secara sembunyi-sembunyi.
+#sra|adab|1|Adab makan dan minum|Baca bismillah sebelum makan, makan dengan tangan kanan dan ucap alhamdulillah selepas makan.
+Sebelum makan kita membaca?|bismillah|alhamdulillah|subhanallah|Kita membaca bismillah sebelum makan.
+Kita makan menggunakan tangan?|kanan|kiri|kedua-duanya|Makan dengan tangan kanan.
+Selepas makan kita mengucapkan?|alhamdulillah|bismillah|astaghfirullah|Kita mengucap alhamdulillah selepas makan.
+#sra|adab|2|Adab terhadap orang lain|Kita hormat kepada ibu bapa dan guru serta menolong rakan.
+Kita perlu menghormati?|ibu bapa dan guru|diri sendiri sahaja|orang kaya sahaja|Kita perlu menghormati ibu bapa dan guru.
+Apabila guru mengajar, kita hendaklah?|mendengar dengan teliti|bermain|tidur|Kita mendengar dengan teliti.
+Rakan yang jatuh perlu kita?|tolong|gelakkan|tinggalkan|Kita perlu menolong rakan.
+#sra|adab|3|Adab menjaga alam|Kita menjaga kebersihan tempat awam dan alam sekitar.
+Sampah dibuang ke dalam?|tong sampah|longkang|taman|Buang sampah ke dalam tong sampah.
+Pokok di taman perlu?|dijaga|dipatahkan|dicabut|Pokok di taman perlu dijaga.
+Menjaga alam sekitar ialah tanggungjawab?|semua orang|guru sahaja|pekerja sahaja|Semua orang bertanggungjawab menjaga alam.
+#sra|hadis|1|Kasih sayang|Islam menggalakkan kasih sayang sesama manusia.
+Islam menggalakkan kita bersikap?|kasih sayang|bergaduh|kedekut|Islam menggalakkan kasih sayang.
+Kita perlu menyayangi?|sesama manusia|diri sendiri sahaja|orang kaya sahaja|Kita perlu menyayangi sesama manusia.
+#sra|hadis|2|Ilmu dan kebersihan|Kita disuruh menuntut ilmu. Kebersihan sebahagian daripada iman.
+Kita disuruh menuntut?|ilmu|harta|pangkat|Kita disuruh menuntut ilmu.
+Kebersihan sebahagian daripada?|iman|permainan|harta|Kebersihan sebahagian daripada iman.
+#sra|hadis|3|Senyuman dan persaudaraan|Senyuman kepada saudara kita ialah sedekah.
+Tersenyum kepada saudara kita dikira sebagai?|sedekah|dosa|hutang|Senyuman ialah sedekah.
+Sesama Muslim ialah?|bersaudara|musuh|orang asing|Sesama Muslim ialah bersaudara.
+#sra|arab|1|Salam dan nombor|Assalamualaikum ialah salam. Wahid ialah satu.
+Maksud Assalamualaikum ialah?|salam sejahtera ke atasmu|selamat pagi|terima kasih|Assalamualaikum bermaksud salam sejahtera ke atasmu.
+Nombor satu dalam bahasa Arab ialah?|wahid|ithnan|thalatha|Wahid bermaksud satu.
+Mata dalam bahasa Arab ialah?|ain|yad|rijl|Ain bermaksud mata.
+#sra|arab|2|Perbendaharaan kata|Kitab ialah buku. Ahmar ialah merah.
+Maksud kitab ialah?|buku|pensel|meja|Kitab bermaksud buku.
+Merah dalam bahasa Arab ialah?|ahmar|azraq|akhdar|Ahmar bermaksud merah.
+#sra|arab|3|Kata ganti nama|Ana ialah saya. Huwa ialah dia lelaki. Hiya ialah dia perempuan.
+Ana bermaksud?|saya|kamu|dia|Ana bermaksud saya.
+Huwa bermaksud?|dia lelaki|dia perempuan|kamu|Huwa bermaksud dia lelaki.
+Hiya bermaksud?|dia perempuan|dia lelaki|saya|Hiya bermaksud dia perempuan.
+`;
+const BKT2=`#srk|bm|1|Kesihatan dan keselamatan|Kita menjaga kebersihan dan keselamatan diri.
+Kita mencuci tangan sebelum?|makan|tidur|bermain|Mencuci tangan sebelum makan menjaga kesihatan.
+Kita melintas jalan di?|lintasan pejalan kaki|tengah jalan|tepi longkang|Melintas di lintasan pejalan kaki lebih selamat.
+Makanan yang berkhasiat ialah?|sayur|gula-gula|minuman bergas|Sayur berkhasiat untuk badan.
+#srk|bi|1|Greetings and classroom|Say hello and learn classroom objects.
+How do you greet someone in the morning?|Good morning|Good night|Goodbye|We say good morning in the morning.
+Which one is a classroom object?|pencil|banana|cat|A pencil is a classroom object.
+What colour is the sky on a sunny day?|Blue|Black|Green|The sky is blue on a sunny day.
+#srk|mat|1|Nombor hingga 100|Nombor ditulis dengan angka dan mempunyai nilai tempat.
+Dalam nombor 45, digit 4 bernilai?|40|4|45|Digit 4 berada di tempat puluh, jadi nilainya 40.
+Nombor selepas 29 ialah?|30|28|31|Selepas 29 ialah 30.
+Nombor yang paling besar ialah?|87|78|68|87 ialah nombor yang paling besar.
+#srk|mat|1|Pecahan dan masa|Satu per dua ialah setengah. Seminggu ada tujuh hari.
+Hari selepas Isnin ialah?|Selasa|Ahad|Rabu|Selepas Isnin ialah Selasa.
+Berapakah hari dalam seminggu?|7|5|10|Seminggu ada tujuh hari.
+Yang manakah satu per empat?|suku|setengah|tiga suku|Satu per empat ialah suku.
+#srk|mat|1|Bentuk|Segi tiga ada tiga sisi dan segi empat sama ada empat sisi.
+Berapakah sisi sebuah segi empat sama?|4|3|5|Segi empat sama mempunyai empat sisi.
+Bola berbentuk?|sfera|kubus|kon|Bola berbentuk sfera.
+Dadu berbentuk?|kubus|bulatan|segi tiga|Dadu berbentuk kubus.
+#srk|sains|1|Haiwan|Haiwan mempunyai bahagian tubuh yang berbeza untuk bergerak.
+Ikan bergerak menggunakan?|sirip|sayap|kaki|Ikan menggunakan sirip untuk berenang.
+Burung terbang menggunakan?|sayap|sirip|ekor|Burung menggunakan sayap untuk terbang.
+Tubuh kucing diselaputi?|bulu|sisik|kulit licin|Kucing berbulu.
+#srk|sains|1|Tumbuhan|Bahagian tumbuhan ialah akar, batang, daun dan bunga.
+Bahagian tumbuhan yang menyerap air ialah?|akar|daun|bunga|Akar menyerap air daripada tanah.
+Bahagian yang menyokong tumbuhan supaya tegak ialah?|batang|bunga|buah|Batang menyokong tumbuhan.
+Yang manakah bahagian tumbuhan?|daun|batu|kaca|Daun ialah bahagian tumbuhan.
+#srk|sains|1|Magnet|Magnet menarik besi dan mempunyai dua kutub.
+Magnet menarik benda daripada?|besi|kayu|plastik|Magnet menarik besi.
+Berapakah kutub sebuah magnet?|2|1|3|Magnet mempunyai dua kutub.
+Kutub yang sama apabila didekatkan akan?|tolak|tarik|diam|Kutub yang sama menolak.
+#srk|sains|1|Terang dan gelap|Matahari ialah sumber cahaya semula jadi. Bayang-bayang terbentuk apabila cahaya dihalang.
+Sumber cahaya semula jadi ialah?|matahari|lampu meja|lilin|Matahari ialah sumber cahaya semula jadi.
+Bayang-bayang terbentuk apabila cahaya?|dihalang|ditambah|dipadam|Bayang-bayang terbentuk apabila cahaya dihalang.
+#srk|sains|1|Bumi|Jenis tanah ialah tanah liat, pasir dan tanah organik.
+Jenis tanah ialah tanah liat, pasir dan?|tanah organik|air|batu besar|Tiga jenis tanah ialah tanah liat, pasir dan tanah organik.
+#srk|pi|1|Akidah dan adab|Allah mencipta kita. Kita membaca bismillah sebelum makan.
+Siapakah yang menciptakan kita?|Allah|ibu bapa|doktor|Allah menciptakan kita.
+Sebelum makan kita membaca?|bismillah|alhamdulillah|subhanallah|Kita membaca bismillah sebelum makan.
+Rasul yang terakhir ialah?|Nabi Muhammad SAW|Nabi Musa AS|Nabi Nuh AS|Nabi Muhammad SAW ialah rasul yang terakhir.
+`;
+const BK={};let CB=null;
+(BKT+BKT2).split('\n').forEach(l=>{if(!l.trim())return;const f=l.split('|');if(l[0]=='#'){CB={n:f[3],t:f[4],q:[]};const k=f[0].slice(1)+'|'+f[1]+'|'+f[2];(BK[k]=BK[k]||[]).push(CB)}else CB.q.push({q:f[0],o:[f[1],f[2],f[3]],a:0,e:f[4]})});
+const TPS=(m,s,y)=>{const b=(BK[m+'|'+s+'|'+y]||[]).slice();if(s=='mat')b.unshift({n:'Nombor dan operasi',t:GN[y],q:[],g:y});const g={};(DB.cq||[]).filter(x=>x.m==m&&x.s==s&&x.y==y).forEach(x=>{const n=x.t+(x.st?' › '+x.st:'');(g[n]=g[n]||{n,t:'Soalan tambahan daripada guru atau ibu bapa.',q:[]}).q.push({q:x.q,o:x.o,a:x.a,e:x.e})});return b.concat(Object.values(g))};
+const prog=(m,s,y)=>{let a=0,b=0;(y?[y]:[1,2,3,4,5,6]).forEach(yy=>TPS(m,s,yy).forEach((t,i)=>{b++;if(U.sc[m+'|'+s+'|'+yy+'|'+i])a++}));return b?Math.round(a/b*100):0};
+function gm(y){const t=R(0,y>1?2:1);let q,a;
+ if(t<2){const hi=y==1?60:y==2?600:6000,x=R(10,hi),z=R(1,Math.min(x,y==1?40:y==2?400:4000));if(t==0){a=x+z;q=`${x} + ${z} = ?`}else{a=x-z;q=`${x} − ${z} = ?`}}
+ else{const m=P(y==2?[2,4,5,10]:[2,3,4,5,6,7,8,9,10]),k=R(1,10);a=m*k;q=`${m} × ${k} = ?`}
+ const o=nums(a).map(String);return{q:'Berapakah '+q,o,a:o.indexOf(String(a)),e:q.replace('?',a)}}
+function mkq(tps,n){const r=[],s=new Set(),add=q=>{if(!s.has(q.q)&&r.length<n){s.add(q.q);r.push(q)}};
+ tps.forEach(t=>t.q.forEach(x=>{const c=x.o[x.a],o=SH(x.o);add({...x,o,a:o.indexOf(c)})}));
+ const g=tps.find(t=>t.g);if(g)for(let k=0;k<n*20&&r.length<n;k++)add(gm(g.g));return SH(r)}
+
+function home(){bk(0);const l=U.last,ls=l?SUB[l.m].find(x=>x[0]==l.s):null;
+ A.innerHTML=kiki(`Hai, ${U.nick}! Pilih modul.${U.r?' 🏆 '+U.r:''}`)+`<div class="grid"><button class="btn" onclick="pre()">Pra-Sekolah<br><small>1–6 tahun</small></button><button class="btn" onclick="sek('srk')">SRK<br><small>Tahun 1–6</small></button><button class="btn" style="background:var(--c)" onclick="sek('sra')">SRA<br><small>Tahun 1–6</small></button></div>`+(U.ls?`<p>Markah terkini: <b>${U.ls.p}%</b> (${U.ls.n})</p>`:'')+(ls?`<button class="btn alt" onclick="tpc('${l.m}','${l.s}',${l.y})">▶ Sambung: ${ls[1]} Tahun ${l.y}</button>`:'')+`<div><button class="btn alt sm" onclick="pv()">Ibu bapa atau guru</button><button class="btn alt sm" onclick="U=null;login()">Keluar</button></div>`}
+function sek(m){bk(0);const g=m=='sra'?'#3f9e6a':'#3f8fd0';
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><h2>${MN[m]}</h2>`+SUB[m].map(s=>`<div class="card" style="border-left:6px solid ${g}"><b>${s[1]}</b> <small>${s[2]?'(Akan datang)':'· '+prog(m,s[0])+'% siap'}</small><div class="row">${s[2]?'':[1].map(y=>`<button class="btn sm" onclick="tpc('${m}','${s[0]}',${y})">Tahun ${y}</button>`).join('')}</div></div>`).join('')}
+function tpc0(m,s,y){bk(0);clearInterval(SS);const tl=TPS(m,s,y),nm=SUB[m].find(x=>x[0]==s)[1];
+ A.innerHTML=`<button class="btn alt sm" onclick="sek('${m}')">⬅</button><h2>${nm} · Tahun ${y}</h2>`+(s=='mat'?`<div class="card"><b>Matematik visual</b><div class="row"><button class="btn sm alt" onclick="mv(${y})">Biasa, lazim, kekisi, cerakinan</button></div></div>`:'')+(tl.length?tl.map((t,i)=>{const r=U.sc[`${m}|${s}|${y}|${i}`];return`<div class="card"><b>${t.n}</b>${r?`<div class="pg">Terbaik ${r.best}% · Terkini ${r.last}%</div>`:''}<div class="row"><button class="btn sm" onclick="nota('${m}','${s}',${y},${i})">Nota</button><button class="btn sm" onclick="ss0('${m}','${s}',${y},${i},'l',5)">Latihan</button><button class="btn sm alt" onclick="uj('${m}','${s}',${y},${i})">Ujian</button></div></div>`}).join('')+`<div class="card"><b>Ujian subjek</b><div class="row"><button class="btn sm alt" onclick="uj('${m}','${s}',${y},-1)">Mula ujian subjek</button></div></div>`:'<p>Belum ada soalan untuk tahun ini. Guru atau murid boleh mengimport fail CSV.</p><button class="btn alt" onclick="cv()">Import soalan (CSV)</button>')}
+function nota(m,s,y,i){const t=TPS(m,s,y)[i];A.innerHTML=`<button class="btn alt sm" onclick="tpc('${m}','${s}',${y})">⬅</button><div class="card" style="text-align:left"><h3>${t.n}</h3><p>${t.t}</p></div><button class="btn" onclick="ss0('${m}','${s}',${y},${i},'l',5)">Mula latihan</button>`}
+function uj(m,s,y,i){const tl=i<0?TPS(m,s,y):[TPS(m,s,y)[i]],av=tl.some(t=>t.g)?999:tl.reduce((a,t)=>a+t.q.length,0);
+ A.innerHTML=`<button class="btn alt sm" onclick="tpc('${m}','${s}',${y})">⬅</button><h2>Mod Ujian</h2><div class="card">Pilih bilangan soalan${av<50?`<div class="pg">Hanya ${av} soalan tersedia buat masa ini</div>`:''}<div class="row">${[10,20,30,40,50].map(n=>`<button class="btn sm" onclick="ss0('${m}','${s}',${y},${i},'u',${n})">${n}</button>`).join('')}</div></div>`}
+function ss0(m,s,y,i,mode,n){const tl=i<0?TPS(m,s,y):[TPS(m,s,y)[i]];ss({m,s,y,i,mode,n,qs:mkq(tl,n)})}
+let SS=null,CX={};
+function ss(c){CX=c;let i=0,ok=0,w=[],T0=Date.now();clearInterval(SS);SS=setInterval(()=>{const e=$('#st');if(e)e.textContent='⏱ '+fm(Math.round((Date.now()-T0)/1000))},1000);
+ const fin=()=>{clearInterval(SS);const d=Math.round((Date.now()-T0)/1000),n=c.qs.length,p=n?Math.round(ok/n*100):0,k=`${c.m}|${c.s}|${c.y}|${c.i}`,r=U.sc[k]||(U.sc[k]={});r.last=p;r.best=Math.max(r.best||0,p);U.st[c.s]=(U.st[c.s]||0)+d;U.last={m:c.m,s:c.s,y:c.y};U.ls={n:SUB[c.m].find(x=>x[0]==c.s)[1],p};const wn=c.mode=='u'&&p>=80;if(wn)U.r=(U.r||0)+1;save();
+  A.innerHTML=kiki(wn?`Hebat, ${U.nick}! Kamu dapat hadiah!`:`Tahniah, ${U.nick}!`)+`<div class="card"><div class="big">${wn?'🏆':'⭐'}</div><div class="word">${ok}/${n}</div><p>Markah: <b>${p}%</b> · Masa ${fm(d)}</p></div>`+(w.length?`<div class="card" style="text-align:left"><b>Soalan salah</b>${w.map(x=>`<p>${x.q}<br>Jawapan: <b>${x.o[x.a]}</b><br>${x.e}</p>`).join('')}</div>`:'')+`<button class="btn" onclick="tpc('${c.m}','${c.s}',${c.y})">Selesai</button>`};
+ const dr=()=>{if(i>=c.qs.length){fin();return}const q=c.qs[i];CUR={s:q.q};
+  A.innerHTML=`<div class="pg">${i+1}/${c.qs.length} · <span id="st">⏱ 00:00</span>${c.qs.length<c.n?' · hanya '+c.qs.length+' soalan tersedia':''}</div><button class="btn alt sm" onclick="ex()">⬅ Keluar</button><div class="prompt" style="font-size:22px">${q.q} ${c.s=='quran'?'':`<button class="btn sm alt" onclick="sayL(CUR.s,'${c.s=='bi'?'en-US':'ms-MY'}')">🔊</button>`}</div><div class="row">${q.o.map((x,j)=>`<button class="btn" style="font-size:18px" data-j="${j}">${x}</button>`).join('')}</div><div id="fb"></div>`;
+  A.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,r=j==q.a;if(r)ok++;else w.push(q);
+   if(c.mode=='u'){i++;dr();return}
+   A.querySelectorAll('[data-j]').forEach(x=>{x.disabled=true;if(+x.dataset.j==q.a)x.classList.add('done')});if(!r)b.classList.add('no');
+   $('#fb').innerHTML=`<p style="color:${r?'var(--ok)':'#c0504d'}">${r?'Betul!':'Belum betul.'} ${q.e}</p><button class="btn" id="nx2">Seterusnya ➜</button>`;say(r?'Betul':'Cuba lagi ya');$('#nx2').onclick=()=>{i++;dr()}})};
+ dr()}
+const ex=()=>{clearInterval(SS);tpc(CX.m,CX.s,CX.y)};
+function pv(){bk(0);A.innerHTML=kiki(U.pin?'Masukkan PIN ibu bapa atau guru.':'Tetapkan PIN 4 digit untuk paparan ini.')+`<div class="card"><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><div id="er" class="er"></div><button class="btn" onclick="chk()">${U.pin?'Buka':'Simpan PIN'}</button><button class="btn alt" onclick="home()">Batal</button></div>`}
+function chk(){const v=$('#pn').value;if(!U.pin){if(!/^\d{4}$/.test(v)){$('#er').textContent='PIN mesti 4 digit.';return}U.pin=v;save();pd()}else if(v===U.pin)pd();else $('#er').textContent='PIN salah.'}
+function pd(){const ds=[],nd=[];for(const k in U.sc){const[m,s,y,i]=k.split('|'),t=TPS(m,s,+y)[+i];if(!t)continue;(U.sc[k].best>=80?ds:nd).push(`${SUB[m].find(x=>x[0]==s)[1]} T${y}: ${t.n}`)}
+ const rows=['srk','sra'].map(m=>SUB[m].filter(s=>!s[2]).map(s=>{const sc=Object.keys(U.sc).filter(k=>k.startsWith(m+'|'+s[0]+'|')).map(k=>U.sc[k].best||0);return`<tr><td>${s[1]}</td><td>${prog(m,s[0])}%</td><td>${Math.round((U.st[s[0]]||0)/60)} min</td><td>${sc.length?Math.max(...sc)+'%':'-'}</td></tr>`}).join('')).join('');
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><div class="card" style="text-align:left"><h2>Laporan ${U.nick}</h2><p>Piala: ${U.r||0} 🏆</p><table style="width:100%;font-size:15px;text-align:left"><tr><th>Subjek</th><th>Siap</th><th>Masa</th><th>Terbaik</th></tr>${rows}</table><p><b>Dikuasai:</b> ${ds.join('; ')||'-'}</p><p><b>Perlu diulang kaji:</b> ${nd.join('; ')||'-'}</p></div><button class="btn" onclick="window.print()">Cetak</button><button class="btn alt" onclick="report()">Laporan Pra-Sekolah</button><button class="btn alt" onclick="nadm(0,0)">Urus nota</button><button class="btn alt" onclick="pu()">Pengurusan pengguna</button><button class="btn alt" onclick="cv()">Urus soalan (CSV)</button><button class="btn alt" onclick="rs()">Reset data sekolah</button>`}
+function csv(t){const r=[];let f='',row=[],q=0;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=0}else f+=c}else if(c=='"')q=1;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x.trim()))r.push(row);return r}
+function cv(){bk(0);const n=(DB.cq||[]).length,nm=Object.values(SUB).flat().filter(s=>!s[2]).map(s=>s[1]).join(', ');
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><div class="card" style="text-align:left"><h2>Urus soalan (CSV)</h2><p>Soalan import disimpan pada peranti ini dan tersedia untuk semua akaun di peranti ini. Jumlah soalan import: <b>${n}</b></p><input type="file" id="cf" accept=".csv,text/csv"><div id="cr"></div><p><b>Lajur (baris pertama ialah tajuk):</b></p><pre style="white-space:pre-wrap;font-size:13px">subjek,tahun,topik,subtopik,soalan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,jawapan,penjelasan</pre><p class="pg">Subjek: ${nm}. Jawapan: A, B, C atau D. Pilihan C dan D boleh dikosongkan. Tahun 1 hingga 6 disokong. Simpan fail sebagai CSV UTF-8 supaya huruf Jawi dan simbol seperti × dan ÷ dipaparkan dengan betul.</p></div><button class="btn alt" onclick="cd()">Padam semua soalan import</button>`;
+ $('#cf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(String(r.result));r.readAsText(f,'UTF-8')}}
+function imp(t){const rows=csv(t).slice(1),ok=[],er=[],idx={};Object.keys(SUB).forEach(m=>SUB[m].forEach(s=>{idx[s[0]]=[m,s[0]];idx[s[1].toLowerCase()]=[m,s[0]]}));
+ const ex=new Set((DB.cq||[]).map(x=>[x.s,x.y,x.t,x.st,x.q].join('|')));
+ rows.forEach((r,i)=>{const L=i+2,sb=idx[(r[0]||'').trim().toLowerCase()],y=parseInt(r[1])||1,tp=(r[2]||'').trim(),st=(r[3]||'').trim(),q=(r[4]||'').trim(),o=[r[5],r[6],r[7],r[8]].map(x=>(x||'').trim()),ai='abcd'.indexOf((r[9]||'').trim().toLowerCase()),ops=o.filter(x=>x);
+  if(!sb)er.push(`Baris ${L}: subjek tidak dikenali`);else if(!tp||!q)er.push(`Baris ${L}: topik atau soalan kosong`);else if(ops.length<2||ai<0||!o[ai])er.push(`Baris ${L}: pilihan atau jawapan tidak sah`);
+  else{const k=[sb[1],y,tp,st,q].join('|');if(ex.has(k))er.push(`Baris ${L}: soalan sudah wujud`);else{ex.add(k);ok.push({m:sb[0],s:sb[1],y,t:tp,st,q,o:ops,a:ops.indexOf(o[ai]),e:(r[10]||'').trim()||'Jawapan yang betul ialah '+o[ai]})}}});
+ DB.cq=(DB.cq||[]).concat(ok);save();$('#cr').innerHTML=`<p style="color:var(--ok)">${ok.length} soalan berjaya diimport.</p>${er.length?`<p class="er">${er.length} baris tidak diimport:<br>${er.slice(0,8).join('<br>')}</p>`:''}`}
+function cd(){A.innerHTML=kiki('Padam semua soalan import?')+'<div class="card"><p>Markah topik import juga akan dipadam. Masukkan PIN ibu bapa atau guru.</p><input id="pn" type="password" inputmode="numeric" maxlength="4"><div id="er" class="er"></div><button class="btn alt" onclick="cdo()">Ya, padam</button><button class="btn" onclick="cv()">Batal</button></div>'}
+function cdo(){if($('#pn').value!==U.pin){$('#er').textContent='PIN salah.';return}const bc=(m,s,y)=>(BK[m+'|'+s+'|'+y]||[]).length+(s=='mat'?1:0);DB.cq=[];Object.values(DB.users).forEach(u=>{Object.keys(u.sc||{}).forEach(k=>{const[m,s,y,i]=k.split('|');if(+i>=bc(m,s,y))delete u.sc[k]})});save();cv()}
+let GY=1;
+function sek(m,y){if(y)GY=y;bk(0);const g=m=='sra'?'#3f9e6a':'#3f8fd0';
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><h2>${MN[m]}</h2><div class="row">${[1,2,3,4,5,6].map(t=>`<button class="btn sm${t==GY?' done':''}" onclick="sek('${m}',${t})">Tahun ${t}</button>`).join('')}</div><p class="pg">${GY<4?'Tahap I (Tahun 1–3)':'Tahap II (Tahun 4–6)'}</p>`+SUB[m].filter(s=>GY>=(s[3]||1)).map(s=>`<div class="card" style="border-left:6px solid ${g}"><b>${s[1]}</b> <small>· ${prog(m,s[0],GY)}% siap</small><div class="row"><button class="btn sm" onclick="tpc('${m}','${s[0]}',${GY})">Buka Tahun ${GY}</button></div></div>`).join('')+'<button class="btn alt" onclick="cv()">Import soalan (CSV)</button>'}
+function mdl(t,m,ok){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML=`<div class="card" style="max-width:340px"><h3>${t}</h3><p>${m}</p><button class="btn alt" id="my">Ya, padam</button><button class="btn" id="mn">Batal</button></div>`;document.body.appendChild(d);$('#mn').onclick=()=>d.remove();$('#my').onclick=()=>{d.remove();ok()}}
+function pu(){const ks=Object.keys(DB.users);A.innerHTML=`<button class="btn alt sm" onclick="pd()">⬅</button><div class="card" style="text-align:left"><h2>Pengurusan pengguna</h2><p class="pg">Akaun yang didaftarkan pada peranti ini.</p><table style="width:100%;font-size:15px;text-align:left"><tr><th>Nama</th><th>Tahun</th><th>Aliran</th><th>Rekod</th><th></th></tr>${ks.map(k=>{const u=DB.users[k];return`<tr><td>${u.nick}</td><td>${u.yr>0?'Tahun '+u.yr:u.yr===0?'Pra-Sekolah':'-'}</td><td>${({srk:'SRK',sra:'SRA',dua:'SRK dan SRA'})[u.al]||'-'}</td><td>${Math.round((u.t||0)/60)} min · ${u.r||0} 🏆</td><td><button class="btn sm alt" data-k="${ks.indexOf(k)}">Padam</button></td></tr>`}).join('')}</table></div>`;
+ A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=ks[+b.dataset.k],u=DB.users[k];mdl(`Padam akaun ${u.nick}?`,'Semua kemajuan akaun ini akan dihapuskan dan tidak boleh diundur.',()=>{delete DB.users[k];(DB.del=DB.del||[]).push(k);save();if(U&&U.u===k){U=null;login()}else pu()})})}
+const LZ='style="font:34px ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;display:inline-block;text-align:left;margin:8px"',SEL='style="font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"';
+let MVS={op:'+',fm:'biasa',a:'',b:''};
+function lattice(a,b,sol){const A=String(a).split('').map(Number),B=String(b).split('').map(Number),nC=A.length,nR=B.length,S=56,ox=40,oy=40,sm=Array(nC+nR+1).fill(0);let c1='',lb='';
+ for(let r=0;r<nR;r++)for(let c=0;c<nC;c++){const p=A[c]*B[r],t=Math.floor(p/10),u=p%10,x=ox+c*S,y=oy+r*S;sm[(nC-1-c)+(nR-1-r)]+=u;sm[(nC-c)+(nR-1-r)]+=t;
+  c1+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="none" stroke="currentColor"/><line x1="${x+S}" y1="${y}" x2="${x}" y2="${y+S}" stroke="currentColor"/>`+(sol?`<text x="${x+13}" y="${y+23}" font-size="18">${t}</text><text x="${x+S-22}" y="${y+S-9}" font-size="18">${u}</text>`:'')}
+ A.forEach((d,c)=>lb+=`<text x="${ox+c*S+S/2}" y="${oy-12}" text-anchor="middle" font-size="22" font-weight="700">${d}</text>`);B.forEach((d,r)=>lb+=`<text x="${ox+nC*S+18}" y="${oy+r*S+S/2+7}" text-anchor="middle" font-size="22" font-weight="700">${d}</text>`);
+ if(sol)for(let k=0;k<nC+nR;k++){const bt=k<nC,x=bt?ox+(nC-1-k)*S:ox-14,y=bt?oy+nR*S+22:oy+(nC+nR-1-k)*S+6;lb+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="18" fill="#c58a00">${sm[k]}</text>`}
+ return `<svg viewBox="0 0 ${ox+nC*S+50} ${oy+nR*S+40}" style="width:100%;max-width:${ox+nC*S+50}px" fill="currentColor">${c1}${lb}</svg>`+(sol?`<p>Jumlah setiap lorong serong dari kanan bawah: ${sm.slice(0,nC+nR).join(', ')}. Kumpul semula jika lebih daripada 9.</p>`:'')}
+function mvq(a,b,op,fm){const o={'+':'+','-':'\u2212','*':'\u00d7','/':'\u00f7'}[op];
+ if(fm=='lazim'){if(op=='/')return`<pre ${LZ}>${b} ) <span style="border-top:3px solid">${a}</span></pre>`;const w=Math.max(String(a).length,String(b).length)+2;return`<pre ${LZ}>${String(a).padStart(w)}\n${(o+' '+b).padStart(w)}\n${'\u2500'.repeat(w)}\n${'___'.padStart(w)}</pre>`}
+ if(fm=='kekisi'&&op=='*')return lattice(a,b,0);
+ return`<div class="word" style="font-size:38px">${a} ${o} ${b} = ___</div>`}
+function mvs(a,b,op,fm,ans){const o={'+':'+','-':'\u2212','*':'\u00d7','/':'\u00f7'}[op],nm=['Sa','Puluh','Ratus','Ribu','Puluh ribu','Ratus ribu','Juta'],v=x=>x[0]*10**x[1],pk=n=>String(n).split('').map((d,i,Z)=>[+d,Z.length-1-i]).filter(x=>x[0]>0),s=[],ls=t=>`<ol style="text-align:left">${t.map(x=>`<li>${x}</li>`).join('')}</ol>`,fin=`<p><b>Jawapan: ${a} ${o} ${b} = ${ans}${op=='/'&&a%b?' baki '+a%b:''}</b></p>`;
+ if(fm=='kekisi'&&op=='*')return lattice(a,b,1)+fin;
+ const pa=pk(a),pb=pk(b);
+ if(fm=='cerak'){
+  if(op=='/')return'<p>Kaedah cerakinan tidak sesuai untuk bahagi. Gunakan bentuk lazim.</p>';
+  if(op=='+'){const ks=[...new Set([...pa,...pb].map(x=>x[1]))].sort((x,y)=>y-x),g=ks.map(k=>[...pa,...pb].filter(x=>x[1]==k).map(v));
+   return ls([`Cerakinkan: (${pa.map(v).join(' + ')}) + (${pb.map(v).join(' + ')})`,`Kumpul nilai tempat yang sama: ${g.map(z=>'('+z.join(' + ')+')').join(' + ')}`,`Jumlahkan: ${g.map(z=>z.reduce((p,q)=>p+q,0)).join(' + ')} = ${ans}`])+fin}
+  if(op=='-'){if(pb.some(y=>!pa.find(x=>x[1]==y[1]&&x[0]>=y[0])))return'<p>Cerakinan tolak memerlukan setiap digit atas lebih besar atau sama dengan digit bawah. Gunakan bentuk lazim untuk soalan ini.</p>';
+   const d=pa.map(x=>[x,pb.find(z=>z[1]==x[1])]);
+   return ls([`Cerakinkan: (${pa.map(v).join(' + ')}) \u2212 (${pb.map(v).join(' + ')})`,`Tolak mengikut nilai sama: ${d.map(([x,y])=>y?'('+v(x)+' \u2212 '+v(y)+')':v(x)).join(' + ')}`,`Jumlahkan: ${d.map(([x,y])=>v(x)-(y?v(y):0)).join(' + ')} = ${ans}`])+fin}
+  const pr=[];pa.forEach(x=>pb.forEach(y=>pr.push([v(x),v(y)])));
+  return ls([`Cerakinkan: (${pa.map(v).join(' + ')}) \u00d7 ${pb.length>1?'('+pb.map(v).join(' + ')+')':b}`,`Darab mengikut nilai digit: ${pr.map(p=>'('+p[0]+' \u00d7 '+p[1]+')').join(' + ')}`,`Jumlahkan: ${pr.map(p=>p[0]*p[1]).join(' + ')} = ${ans}`])+fin}
+ if(fm=='lazim'){const A=String(a).split('').reverse(),B=String(b).split('').reverse(),n=Math.max(A.length,B.length);
+  if(op=='+'){let c=0;for(let i=0;i<n;i++){const x=+(A[i]||0),y=+(B[i]||0),t=x+y+c;s.push(`${nm[i]}: ${x} + ${y}${c?' + 1 (bawa)':''} = ${t}${t>9?', tulis '+t%10+' dan bawa 1':''}`);c=t>9?1:0}if(c)s.push('Tulis 1 yang dibawa di tempat seterusnya.');return ls(s)+fin}
+  if(op=='-'){let br=0;for(let i=0;i<n;i++){const x=+(A[i]||0)-br,y=+(B[i]||0);if(x<y){s.push(`${nm[i]}: ${x} kurang daripada ${y}, pinjam 10: ${x+10} \u2212 ${y} = ${x+10-y}`);br=1}else{s.push(`${nm[i]}: ${x} \u2212 ${y} = ${x-y}`);br=0}}return ls(s)+fin}
+  if(op=='*'){B.forEach((d,i)=>s.push(`${a} \u00d7 ${d}${i?' \u00d7 '+10**i:''} = ${a*d*10**i}`));s.push(`Jumlahkan hasil: ${B.map((d,i)=>a*d*10**i).join(' + ')} = ${ans}`);return ls(s)+fin}
+  return ls([`${b} \u00d7 ${Math.floor(a/b)} = ${b*Math.floor(a/b)}`,a%b?`Baki: ${a} \u2212 ${b*Math.floor(a/b)} = ${a%b}`:'Tiada baki'])+fin}
+ return fin}
+function mv(y){bk(0);const sl=(id,os,v)=>`<select id="${id}" ${SEL}>${os.map(([k,t])=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('')}</select>`;
+ A.innerHTML=`<button class="btn alt sm" onclick="tpc('srk','mat',${y})">⬅</button><h2>Matematik visual · Tahun ${y}</h2><div class="card">${sl('mo',[['+','Tambah'],['-','Tolak'],['*','Darab'],['/','Bahagi']],MVS.op)} ${sl('mf',[['biasa','Format biasa'],['lazim','Bentuk lazim'],['kekisi','Kaedah kekisi (darab)'],['cerak','Kaedah cerakinan']],MVS.fm)}<br><input id="ma" placeholder="Nombor pertama (kosong = rawak)" inputmode="numeric" style="width:46%"> <input id="mb" placeholder="Nombor kedua" inputmode="numeric" style="width:46%"><br><button class="btn" id="mg">Jana soalan</button></div><div id="mq"></div>`;
+ $('#mg').onclick=()=>{MVS={op:$('#mo').value,fm:$('#mf').value,a:$('#ma').value,b:$('#mb').value};mvn(y)}}
+function mvn(y){const op=MVS.op;let fm=MVS.fm,a=+MVS.a,b=+MVS.b;const H=[0,60,500,900,9000,9000,9000][y];
+ if(!a||!b){if(op=='+'){a=R(10,H);b=R(10,H)}else if(op=='-'){a=R(20,H);b=fm=='cerak'?(+String(a).split('').map(d=>R(0,+d)).join('')||1):R(10,a-1)}else if(op=='*'){a=R(11,y<3?99:999);b=y<3?R(2,9):R(11,99)}else{b=R(2,9);a=b*R(10,y<3?99:999)}}
+ if(fm=='kekisi'&&op!='*')fm='biasa';
+ const ans=op=='+'?a+b:op=='-'?a-b:op=='*'?a*b:Math.floor(a/b);
+ $('#mq').innerHTML=`<div class="card">${mvq(a,b,op,fm)}<br><input id="mans" inputmode="numeric" placeholder="Jawapan" style="width:140px"><div class="row"><button class="btn sm" id="mc">Semak</button><button class="btn sm alt" id="ms">Tunjuk langkah</button><button class="btn sm alt" id="mx">Soalan baharu</button></div><div id="mf2"></div></div>`;
+ $('#mc').onclick=()=>{const r=+$('#mans').value===ans;$('#mf2').innerHTML=`<p style="color:${r?'var(--ok)':'#c0504d'}">${r?'Betul!':'Belum betul. Cuba lagi atau tekan Tunjuk langkah.'}</p>`;if(r)say('Betul')};
+ $('#ms').onclick=()=>{$('#mf2').innerHTML=mvs(a,b,op,fm,ans)};$('#mx').onclick=()=>{MVS.a=MVS.b='';mvn(y)}}
+const NTT=`1|bm|Kemahiran Mendengar dan Bertutur (Diri Saya, Keluarga, Kesihatan)
+1|bm|Kemahiran Membaca dan Menulis (Perkataan, Suku Kata, Ayat Mudah)
+1|bm|Seni Bahasa dan Tatabahasa Asas (Kata Nama Am, Kata Ganti Nama Diri)
+1|mat|Nombor dan Operasi (Nombor hingga 100, Tambah dan Tolak asas)
+1|mat|Sukatan dan Geometri (Wang hingga RM100, Masa dan Waktu, Panjang dan Jisim)
+1|mat|Statistik dan Kebarangkalian (Pengumpulan Data Asas)
+1|sains|Inkuiri Sains (Kemahiran Proses Sains, Peraturan Bilik Sains)
+1|sains|Sains Hayat (Benda Hidup dan Bukan Hidup, Manusia, Haiwan, Tumbuhan)
+1|sains|Sains Fizikal dan Bahan (Magnet, Penyerapan Air)
+1|sains|Bumi dan Teknologi (Bentuk Muka Bumi, Asas Binaan)
+1|pi|Al-Quran (Surah Pilihan Tahap 1, Huruf Hijaiyah)
+1|pi|Akidah (Rukun Iman, Sifat Wajib Allah)
+1|pi|Feqah (Rukun Islam, Bersuci dan Istinjak, Wuduk dan Solat Asas)
+1|pi|Sirah, Adab Harian dan Jawi Asas
+2|bm|Tema (Alam Sekitar, Kebudayaan, Integriti, Sains dan Teknologi)
+2|bm|Tatabahasa (Kata Nama Khas, Kata Adjektif, Kata Perintah, Kata Ganda)
+2|mat|Nombor dan Operasi (Nombor hingga 1 000, Darab dan Bahagi asas)
+2|mat|Sukatan dan Geometri (Pecahan dan Perpuluhan asas, Wang hingga RM1 000, Ruang 2D dan 3D)
+2|mat|Statistik dan Kebarangkalian (Piktograf dan Carta Palang)
+2|sains|Sains Hayat (Pembiakan Manusia, Haiwan, Tumbesaran Tumbuhan)
+2|sains|Sains Fizikal (Cahaya, Terang dan Gelap, Elektrik)
+2|sains|Sains Bahan dan Bumi (Campuran Bahan, Sumber Air)
+2|pi|Al-Quran dan Hadis (Surah Hafazan Lanjutan, Hadis Menuntut Ilmu)
+2|pi|Akidah dan Feqah (Beriman kepada Malaikat dan Kitab, Syarat dan Rukun Solat)
+2|pi|Sirah (Kelahiran Nabi Muhammad SAW), Adab dan Jawi Suku Kata Tertutup
+3|bm|Tema (Patriotisme, Keselamatan Jalan Raya, Pelancongan, Inovasi)
+3|bm|Tatabahasa (Kata Majmuk, Kata Hubung, Imbuhan Awalan dan Akhiran, Ayat Tunggal dan Majmuk)
+3|mat|Nombor dan Operasi (Nombor hingga 10 000, Operasi Bergabung)
+3|mat|Sukatan dan Geometri (Pecahan, Perpuluhan dan Peratus, Wang hingga RM10 000, Koordinat)
+3|mat|Statistik dan Kebarangkalian (Piktograf dan Carta Palang)
+3|sains|Sains Hayat (Gigi dan Sistem Pencernaan Manusia, Tabiat Pemakanan Haiwan)
+3|sains|Sains Fizikal (Ukuran, Isi Padu, Ketumpatan)
+3|sains|Bahan, Bumi dan Teknologi (Asid dan Alkali, Sistem Suria, Mesin Ringkas)
+3|pi|Al-Quran dan Tajwid (Hukum Nun Sakinah dan Tanwin, Izhar dan Ikhfa)
+3|pi|Akidah dan Feqah (Beriman kepada Hari Kiamat, Puasa, Azan dan Iqamah)
+3|pi|Sirah (Kerasulan Nabi), Adab Alam Sekitar dan Jawi Kata Pinjaman Bahasa Arab
+4|bm|Tema (Perindustrian, Pertanian Moden, Perpaduan, Pentadbiran Negara)
+4|bm|Tatabahasa Lanjutan dan Penulisan Karangan
+4|mat|Nombor dan Operasi (Nombor hingga 100 000, Operasi Bersiri)
+4|mat|Sukatan dan Geometri (Pecahan, Perpuluhan dan Peratus Lanjutan, Masa dan Waktu Global, Ruang dan Nisbah)
+4|mat|Statistik dan Kebarangkalian (Pengurusan Data)
+4|sains|Inkuiri Sains Lanjutan dan Kemahiran Eksperimen
+4|sains|Sains Hayat (Pernafasan Manusia dan Haiwan, Gerak Balas Tumbuhan)
+4|sains|Sains Fizikal dan Bumi (Sumber Tenaga, Cahaya)
+4|sejarah|Pengenalan Ilmu Sejarah, Diri dan Keluarga, Sejarah Sekolah
+4|sejarah|Zaman Prasejarah dan Kerajaan Melayu Melaka (Tun Perak)
+4|pi|Al-Quran (Kefahaman Surah al-Hujurat, Tajwid Idgham dan Iqlab)
+4|pi|Akidah, Feqah dan Sirah (Sifat 20, Solat Jumaat, Solat Sunat Rawatib, Dakwah Terbuka)
+5|bm|Tema (Pentadbiran dan Undang-undang, Ekonomi, Keusahawanan, Kelestarian Alam)
+5|mat|Nombor dan Operasi (Nombor hingga 1 000 000)
+5|mat|Sukatan dan Geometri (Unit Panjang, Jisim, Isi Padu dalam perpuluhan dan pecahan, Koordinat, Isi Padu 3D)
+5|sains|Sains Hayat (Pembiakan Haiwan dan Tumbuhan, Siratan Makanan)
+5|sains|Sains Fizikal (Tenaga Elektrik dan Haba, Karat)
+5|sains|Bumi dan Angkasa (Fasa Bulan, Konstelasi, Teknologi Angkasa)
+5|sejarah|Pencerobohan Asing (Portugis, Belanda, British), Perjuangan Tokoh Tempatan
+5|sejarah|Sejarah Kemerdekaan 1957, Yang di-Pertuan Agong dan Jalur Gemilang
+5|pi|Al-Quran dan Akidah (Kefahaman Surah al-Maidah, Dosa, Pahala, Syurga dan Neraka)
+5|pi|Feqah dan Sirah (Puasa Sunat, Zakat, Muamalat Asas, Hijrah ke Madinah)
+6|bm|Tema (Globalisasi, Pertahanan dan Keselamatan Negara, Kerjaya, Teknologi Hijau)
+6|mat|Nombor dan Operasi (Penyelesaian Masalah, Pecahan Kompleks, Purata)
+6|mat|Sukatan dan Geometri (Masa dan Waktu Global, Ukuran Kompleks, Kebarangkalian Mudah)
+6|sains|Sains Hayat (Mikroorganisma, Interaksi Antara Haiwan dan Tumbuhan, Pemeliharaan Alam)
+6|sains|Sains Fizikal (Daya Geseran dan Tekanan, Kelajuan, Pengawetan Makanan)
+6|sains|Bumi dan Teknologi (Gerhana, Buruj, Mesin Kompleks)
+6|sejarah|Pembentukan Malaysia 1963, Rukun Negara, Identiti Negara
+6|sejarah|Perpaduan, Pencapaian Ekonomi, Sukan dan Peranan Malaysia di Peringkat Antarabangsa
+6|pi|Al-Quran dan Akidah (Kefahaman Surah Luqman, Tajwid, Ahli Sunnah Wal Jamaah, Alam Barzakh)
+6|pi|Feqah dan Sirah (Munakahat Asas, Haji dan Umrah, Korban dan Aqiqah, Fathu Makkah)
+`;
+const NO=[];NTT.split('\n').forEach(l=>{if(l){const f=l.split('|');NO.push({y:+f[0],s:f[1],n:f[2]})}});
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function md(t){let h='',ul=0;const b=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');esc(t).split('\n').forEach(l=>{if(/^- /.test(l)){if(!ul){h+='<ul>';ul=1}h+='<li>'+b(l.slice(2))+'</li>'}else{if(ul){h+='</ul>';ul=0}if(/^# /.test(l))h+='<h3>'+b(l.slice(2))+'</h3>';else if(l.trim())h+='<p>'+b(l)+'</p>'}});return h+(ul?'</ul>':'')}
+const subjName=(m,s)=>{const x=SUB[m].find(z=>z[0]==s);return x?x[1]:s},modOf=s=>SUB.srk.some(z=>z[0]==s)?'srk':'sra',TA='style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"';
+const nsub=(s,y)=>[...new Set([...NO.filter(x=>x.y==y&&x.s==s).map(x=>x.n),...(DB.notes||[]).filter(x=>x.y==y&&x.s==s&&x.st=='terbit').map(x=>x.n)])];
+let NY=1,NM='srk',GC=null;
+function nt(y,m){if(y)NY=y;if(m)NM=m;bk(0);const g=NM=='sra'?'#3f9e6a':'#3f8fd0';
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><button class="btn alt sm" onclick="gate(nadm)">Panel guru</button><h2>Nota</h2><div class="row"><button class="btn sm${NM=='srk'?' done':''}" onclick="nt(0,'srk')">SRK</button><button class="btn sm${NM=='sra'?' done':''}" onclick="nt(0,'sra')">SRA</button></div><div class="row">${[1,2,3,4,5,6].map(t=>`<button class="btn sm${t==NY?' done':''}" onclick="nt(${t})">Tahun ${t}</button>`).join('')}</div>`+SUB[NM].filter(s=>NY>=(s[3]||1)).map(s=>`<div class="card" style="border-left:6px solid ${g}"><b>${s[1]}</b> <small>· ${nsub(s[0],NY).length} sub-topik</small><div class="row"><button class="btn sm" onclick="ns('${s[0]}',${NY})">Buka</button></div></div>`).join('')}
+function ns(s,y){const m=modOf(s);A.innerHTML=`<button class="btn alt sm" onclick="nt()">⬅</button><h2>${subjName(m,s)} · Tahun ${y}</h2>`+(nsub(s,y).map(n=>{const ls=(DB.notes||[]).filter(x=>x.y==y&&x.s==s&&x.n==n&&x.st=='terbit');return`<div class="card" style="text-align:left"><b>${esc(n)}</b>${ls.length?ls.map(x=>`<div><button class="btn sm" onclick="nr('${x.id}')">${esc(x.title)}</button></div>`).join(''):'<div class="pg">Belum ada nota. Guru atau ibu bapa boleh memuat naik nota.</div>'}</div>`}).join('')||'<p>Belum ada sub-topik untuk subjek ini. Guru atau ibu bapa boleh menambah nota.</p>')}
+function nr(id){const n=DB.notes.find(x=>x.id==id);if(!n)return;
+ A.innerHTML=`<button class="btn alt sm" onclick="ns('${n.s}',${n.y})">⬅</button><div class="card" style="text-align:left"><h2>${esc(n.title)}</h2>${n.tk&&n.tk.length?`<div class="card" style="background:var(--d);color:#2b2f45"><b>Sorotan nota penting</b><ul>${n.tk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${n.img?`<img src="${n.img}" style="max-width:100%;border-radius:12px">`:''}<div>${md(n.body)}</div>${n.gl&&n.gl.length?`<h3>Glosari istilah penting</h3><dl>${n.gl.map(g=>`<dt><b>${esc(g[0])}</b></dt><dd>${esc(g[1])}</dd>`).join('')}</dl>`:''}</div><div id="qz"></div>`;
+ if(n.qz&&n.qz.length)nq(n)}
+function nq(n){const qs=SH(n.qz.map(x=>{const c=x.o[0],o=SH(x.o);return{...x,o,a:o.indexOf(c)}}));let i=0,ok=0;const dr=()=>{if(i>=qs.length){$('#qz').innerHTML=`<div class="card"><h3>Kuiz mini</h3><p>Markah: <b>${ok}/${qs.length}</b></p><button class="btn sm" id="qr">Cuba lagi</button><button class="btn sm alt" id="qa">Skema jawapan</button><div id="qk"></div></div>`;$('#qr').onclick=()=>nq(n);$('#qa').onclick=()=>{$('#qk').innerHTML=qs.map((q,k)=>`<p style="text-align:left">${k+1}. ${esc(q.q)}<br><b>Jawapan: ${esc(q.o[q.a])}</b><br>${esc(q.e||'')}${q.j?'<br>Jalan kerja: '+esc(q.j):''}</p>`).join('')};return}
+ const q=qs[i];$('#qz').innerHTML=`<div class="card" style="text-align:left"><h3>Kuiz mini uji minda (${i+1}/${qs.length})</h3><p>${esc(q.q)}</p><div class="row">${q.o.map((x,j)=>`<button class="btn" data-j="${j}">${esc(x)}</button>`).join('')}</div><div id="qf"></div></div>`;
+ $('#qz').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const r=+b.dataset.j==q.a;if(r)ok++;$('#qz').querySelectorAll('[data-j]').forEach(x=>{x.disabled=true;if(+x.dataset.j==q.a)x.classList.add('done')});if(!r)b.classList.add('no');$('#qf').innerHTML=`<p>${r?'Betul! ':'Belum betul. '}${esc(q.e||'')}</p><button class="btn sm" id="qn">Seterusnya</button>`;$('#qn').onclick=()=>{i++;dr()}})};dr()}
+function gate(cb){GC=cb;A.innerHTML=kiki(U.pin?'Masukkan PIN ibu bapa atau guru.':'Tetapkan PIN 4 digit.')+`<div class="card"><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><div id="er" class="er"></div><button class="btn" onclick="gchk()">${U.pin?'Buka':'Simpan PIN'}</button><button class="btn alt" onclick="home()">Batal</button></div>`}
+function gchk(){const v=$('#pn').value;if(!U.pin){if(!/^\d{4}$/.test(v)){$('#er').textContent='PIN mesti 4 digit.';return}U.pin=v;save();GC()}else if(v===U.pin)GC();else $('#er').textContent='PIN salah.'}
+function nadm(){bk(0);const ns=DB.notes||[];A.innerHTML=`<button class="btn alt sm" onclick="nt()">⬅</button><div class="card" style="text-align:left"><h2>Urus nota</h2><button class="btn" onclick="nup()">Muat naik fail nota</button><button class="btn alt" onclick="ned()">Tulis nota baharu</button>${ns.map(x=>`<p>${esc(x.title)}<br><span class="pg">Tahun ${x.y} · ${subjName(modOf(x.s),x.s)} · ${esc(x.n)} · ${x.st=='terbit'?'Diterbitkan':'Draf'}</span><br><button class="btn sm" onclick="ned('${x.id}')">Edit</button><button class="btn sm alt" onclick="ndel('${x.id}')">Padam</button></p>`).join('')||'<p>Belum ada nota.</p>'}</div>`}
+function ndel(id){mdl('Padam nota ini?','Nota akan dihapuskan dan tidak boleh diundur.',()=>{DB.notes=DB.notes.filter(x=>x.id!=id);save();nadm()})}
+const ld=(k,u)=>window[k]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('pustaka tidak dapat dimuat (perlukan sambungan internet)'));document.head.appendChild(s)});
+async function ext(f){const n=f.name.toLowerCase(),C='https://cdnjs.cloudflare.com/ajax/libs/';
+ if(/\.(txt|md|markdown)$/.test(n))return (await f.text()).replace(/^\uFEFF/,'');
+ if(n.endsWith('.csv'))return csv(await f.text()).map(r=>r.join(' | ')).join('\n');
+ if(n.endsWith('.docx')){await ld('mammoth',C+'mammoth/1.6.0/mammoth.browser.min.js');return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(n.endsWith('.xlsx')){await ld('XLSX',C+'xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await f.arrayBuffer());return wb.SheetNames.map(s=>XLSX.utils.sheet_to_csv(wb.Sheets[s])).join('\n\n')}
+ if(n.endsWith('.pdf')){await ld('pdfjsLib',C+'pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=C+'pdf.js/3.11.174/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let t='';for(let p=1;p<=d.numPages;p++){const c=await(await d.getPage(p)).getTextContent();t+=c.items.map(i=>i.str).join(' ')+'\n'}return t}
+ throw new Error('format fail tidak disokong')}
+function nup(){const sb=[...SUB.srk,...SUB.sra].map(s=>`<option value="${s[0]}">${modOf(s[0])=='srk'?'SRK':'SRA'} · ${s[1]}</option>`).join('');
+ A.innerHTML=`<button class="btn alt sm" onclick="nadm()">⬅</button><div class="card" style="text-align:left"><h2>Muat naik nota</h2><p>Format: PDF, DOCX, TXT, MD, CSV atau XLSX. Teks diekstrak secara automatik dan boleh disunting sebelum diterbitkan.</p><select id="uy" ${SEL}>${[1,2,3,4,5,6].map(y=>`<option>${y}</option>`).join('')}</select> <select id="us" ${SEL}>${sb}</select><input id="un" placeholder="Sub-topik (taip atau pilih)" list="ul"><datalist id="ul"></datalist><input type="file" id="uf" accept=".pdf,.docx,.txt,.md,.markdown,.csv,.xlsx"><div id="ur" class="pg"></div></div>`;
+ const fl=()=>{$('#ul').innerHTML=NO.filter(x=>x.y==$('#uy').value&&x.s==$('#us').value).map(x=>`<option value="${esc(x.n)}">`).join('')};$('#uy').onchange=$('#us').onchange=fl;fl();
+ $('#uf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ur').textContent='Mengekstrak teks...';try{const t=(await ext(f)).trim();if(!t){$('#ur').textContent='Tiada teks ditemui dalam fail ini (mungkin imbasan imej).';return}ned(null,{y:+$('#uy').value,s:$('#us').value,n:$('#un').value.trim()||'Umum',title:f.name.replace(/\.[^.]+$/,''),body:t.slice(0,20000)})}catch(x){$('#ur').textContent='Gagal membaca fail: '+x.message}}}
+function ned(id,pre){const n=id?DB.notes.find(x=>x.id==id):{id:'',y:NY,s:'bm',n:'',title:'',body:'',tk:[],img:'',gl:[],qz:[],st:'draf',...(pre||{})};
+ const sb=[...SUB.srk,...SUB.sra].map(s=>`<option value="${s[0]}"${s[0]==n.s?' selected':''}>${modOf(s[0])=='srk'?'SRK':'SRA'} · ${s[1]}</option>`).join('');
+ A.innerHTML=`<button class="btn alt sm" onclick="nadm()">⬅</button><div class="card" style="text-align:left"><h2>Editor nota</h2><select id="ey" ${SEL}>${[1,2,3,4,5,6].map(y=>`<option${y==n.y?' selected':''}>${y}</option>`).join('')}</select> <select id="es" ${SEL}>${sb}</select><input id="en" placeholder="Sub-topik" value="${esc(n.n)}"><input id="et" placeholder="Tajuk nota" value="${esc(n.title)}"><p class="pg">Teks nota. Gunakan # untuk tajuk kecil, - untuk senarai titik dan **tebal**.</p><textarea id="eb" rows="10" ${TA}>${esc(n.body)}</textarea><p class="pg">Sorotan nota penting (satu titik setiap baris) <button class="btn sm alt" id="eg">Cadang daripada teks</button></p><textarea id="ek" rows="4" ${TA}>${esc((n.tk||[]).join('\n'))}</textarea><p class="pg">Ilustrasi (imej)</p><input type="file" id="ei" accept="image/*"><div id="ep">${n.img?`<img src="${n.img}" style="max-width:160px">`:''}</div><p class="pg">Glosari (istilah: definisi, satu setiap baris)</p><textarea id="el" rows="3" ${TA}>${esc((n.gl||[]).map(g=>g[0]+': '+g[1]).join('\n'))}</textarea><p class="pg">Kuiz mini (soalan | jawapan betul | salah 1 | salah 2 | penjelasan, satu setiap baris)</p><textarea id="eq" rows="4" ${TA}>${esc((n.qz||[]).map(q=>[q.q,q.o[0],q.o[1],q.o[2]||'',q.e||''].join(' | ')).join('\n'))}</textarea><div class="row"><button class="btn alt" id="sd">Simpan draf</button><button class="btn" id="sp">Terbitkan</button></div><div id="er" class="er"></div></div>`;
+ $('#ei').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);n.img=c.toDataURL('image/jpeg',.8);$('#ep').innerHTML=`<img src="${n.img}" style="max-width:160px">`};im.src=r.result};r.readAsDataURL(f)};
+ const sv=st=>{const x={...n,y:+$('#ey').value,s:$('#es').value,n:$('#en').value.trim()||'Umum',title:$('#et').value.trim(),body:$('#eb').value,tk:$('#ek').value.split('\n').map(z=>z.trim()).filter(Boolean),gl:$('#el').value.split('\n').map(z=>{const i=z.indexOf(':');return i>0?[z.slice(0,i).trim(),z.slice(i+1).trim()]:null}).filter(Boolean),qz:$('#eq').value.split('\n').map(z=>z.split('|').map(w=>w.trim())).filter(f=>f[0]&&f[1]&&f[2]).map(f=>({q:f[0],o:[f[1],f[2],f[3]].filter(Boolean),e:f[4]||''})),st};
+  if(!x.title){$('#er').textContent='Sila isi tajuk nota.';return}
+  DB.notes=DB.notes||[];if(x.id)DB.notes=DB.notes.map(z=>z.id==x.id?x:z);else{x.id=String(Date.now());DB.notes.push(x)}save();nadm()};
+ $('#sd').onclick=()=>sv('draf');$('#sp').onclick=()=>sv('terbit');
+ $('#eg').onclick=()=>{$('#ek').value=($('#eb').value.replace(/[#*-]/g,' ').match(/[^.!?]+[.!?]/g)||[]).map(z=>z.trim()).filter(z=>z.length>20&&z.length<160).slice(0,5).join('\n')}}
+const KW={mat:'tambah tolak darab bahagi nombor pecahan wang masa sudut ruang',sains:'haiwan tumbuhan magnet cahaya sains eksperimen tenaga bumi',bm:'kata nama kata kerja ayat tatabahasa karangan perenggan',bi:'the is are verb noun sentence english',pi:'solat puasa rukun islam wuduk zakat',sejarah:'sejarah kerajaan merdeka melaka penjajah',akidah:'akidah iman sifat allah',ibadah:'ibadah feqah wuduk solat puasa',sirah:'sirah nabi muhammad',adab:'adab akhlak',quran:'surah tajwid al-quran',arab:'bahasa arab'};
+const wd=s=>s.toLowerCase().split(/[\s,()]+/).filter(w=>w.length>3);
+function near(y,s,n){const o=NO.filter(z=>z.y==y&&z.s==s),t=wd(n||'');let b=n||'Umum',m=0;o.forEach(z=>{const k=wd(z.n).filter(w=>t.includes(w)).length;if(k>m){m=k;b=z.n}});return b}
+function cls(t,fn){const x=(fn+' '+t).toLowerCase(),y=+((x.match(/tahun\s*([1-6])/)||[])[1]||1);let best='bm',bs=-1;for(const k in KW){const s=KW[k].split(' ').reduce((a,w)=>a+(x.split(w).length-1),0);if(s>bs){bs=s;best=k}}
+ let bn='Umum',bo=0;NO.filter(z=>z.y==y&&z.s==best).forEach(z=>{const s=wd(z.n).filter(w=>x.includes(w)).length;if(s>bo){bo=s;bn=z.n}});return{y,s:best,n:bn}}
+function t2b(t){const B=[],L=t.replace(/\r/g,'').split('\n');let p=[];const fl=()=>{if(p.length){B.push({t:'p',x:p.join(' ')});p=[]}};
+ L.forEach((l,i)=>{const s=l.trim();if(!s){fl();return}let m;
+  if(m=s.match(/^#+\s+(.*)/)){fl();B.push({t:'h',x:m[1]})}
+  else if(m=s.match(/^[-\u2022*]\s+(.*)/)){fl();const b=B[B.length-1];if(b&&b.t=='ul'&&b.open)b.i.push(m[1]);else B.push({t:'ul',i:[m[1]],open:1})}
+  else if(m=s.match(/^\d+[.)]\s+(.*)/)){fl();const b=B[B.length-1];if(b&&b.t=='ol'&&b.open)b.i.push(m[1]);else B.push({t:'ol',i:[m[1]],open:1})}
+  else if(/^\[gambar:\d+\]$/.test(s)){fl();B.push({t:'img',k:+s.match(/\d+/)[0]})}
+  else if(s.length<70&&!/[.!?,;]$/.test(s)&&(!L[i+1]||!L[i+1].trim()||s==s.toUpperCase()||/:$/.test(s)||((i==0||!L[i-1].trim())&&s.split(' ').length<=8&&L[i+1].trim().length>s.length*1.3))){fl();B.push({t:'h',x:s.replace(/:$/,'')})}
+  else{const b=B[B.length-1];if(b&&b.open)b.open=0;p.push(s)}});fl();return B}
+function b2m(B){return B.map(b=>b.t=='h'?'# '+b.x:b.t=='p'?b.x:b.t=='ul'?b.i.map(x=>'- '+x).join('\n'):b.t=='ol'?b.i.map((x,j)=>(j+1)+'. '+x).join('\n'):b.t=='tb'?b.r.map(r=>r.join(' | ')).join('\n'):b.t=='img'?'[gambar:'+b.k+']':'').filter(Boolean).join('\n\n')}
+const sent=t=>(t.replace(/\[gambar:\d+\]/g,'').replace(/[#*]/g,'').match(/[^.!?\n]+[.!?]/g)||[]).map(z=>z.trim()).filter(z=>z.length>20&&z.length<160);
+async function ext2(f){const n=f.name.toLowerCase(),C='https://cdnjs.cloudflare.com/ajax/libs/',B=[],I=[];
+ if(/\.(txt|md|markdown)$/.test(n))return{B:t2b((await f.text()).replace(/^\uFEFF/,'')),I};
+ if(n.endsWith('.csv'))return{B:[{t:'tb',r:csv(await f.text())}],I};
+ if(n.endsWith('.xlsx')){await ld('XLSX',C+'xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await f.arrayBuffer());wb.SheetNames.forEach(s=>{B.push({t:'h',x:s});B.push({t:'tb',r:XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1}).map(r=>r.map(c=>String(c??'')))})});return{B,I}}
+ if(n.endsWith('.docx')){await ld('mammoth',C+'mammoth/1.6.0/mammoth.browser.min.js');const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(im=>im.read('base64').then(b=>({src:'data:'+im.contentType+';base64,'+b})))}),d=new DOMParser().parseFromString(r.value,'text/html');
+  [...d.body.children].forEach(e=>{const t=e.tagName;
+   if(/^H[1-6]$/.test(t))B.push({t:'h',x:e.textContent.trim()});
+   else if(t=='UL'||t=='OL')B.push({t:t=='UL'?'ul':'ol',i:[...e.querySelectorAll('li')].map(l=>l.textContent.trim())});
+   else if(t=='TABLE')B.push({t:'tb',r:[...e.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()))});
+   else{e.querySelectorAll('img').forEach(im=>{I.push(im.getAttribute('src'));B.push({t:'img',k:I.length})});const x=e.textContent.trim();if(x)B.push({t:/^<strong>/.test(e.innerHTML)&&x.length<80&&!/[.!?]$/.test(x)?'h':'p',x})}});return{B,I}}
+ if(n.endsWith('.pdf')){await ld('pdfjsLib',C+'pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=C+'pdf.js/3.11.174/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,ls=[],out=[];
+  for(let p=1;p<=d.numPages;p++){const pg=await d.getPage(p),c=await pg.getTextContent(),rows={};c.items.forEach(i=>{if(!i.str.trim())return;const y=Math.round(i.transform[5]/2);(rows[y]=rows[y]||[]).push(i)});
+   Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{const it=rows[y].sort((a,b)=>a.transform[4]-b.transform[4]);ls.push({y:y*2,p,s:Math.max(...it.map(i=>i.height||Math.abs(i.transform[3])||10)),x:it.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim()})});try{for(const nm of await pdfImgs(pg)){if(I.length<10){I.push(nm);ls.push({y:-1e6,p,s:10,x:'[gambar:'+I.length+']'})}}}catch(e){}}
+  const sz=ls.map(l=>l.s).sort((a,b)=>a-b),med=sz[Math.floor(sz.length/2)]||10;let pv=null;ls.forEach(l=>{if(pv&&(pv.p!=l.p||pv.y-l.y>pv.s*1.9))out.push('');out.push(l.s>med*1.15&&l.x.length<90?'# '+l.x:l.x);pv=l});return{B:t2b(out.join('\n')),I}}
+ throw new Error('format fail tidak disokong')}
+const shr=s=>new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.75))};im.onerror=()=>r('');im.src=s});
+let SM;const gs=async()=>{if(SM!==undefined)return SM;try{SM=(window.claude&&await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),4000))]))||null}catch(e){SM=null}return SM};
+const QS='{"t":"mcq","q":"","o":["jawapan betul","salah","salah","salah"],"e":"penjelasan","j":"jalan kerja langkah demi langkah"}, {"t":"tf","q":"","a":true,"e":""}, {"t":"blank","q":"ayat dengan ____","a":"jawapan","alt":[],"e":""}, {"t":"match","pairs":[["istilah","maksud"]],"e":""}, {"t":"subj","q":"","model":"jawapan contoh","pts":["kata kunci"],"e":""}';
+async function aiN(txt,fn,k){const sm=await gs();if(!sm)return null;
+ const pr=`Anda pembantu guru sekolah rendah Malaysia (KSSR). Teks berikut diekstrak daripada fail nota "${fn}" dan mungkin tidak tersusun atau bercampur. Susun semula menjadi nota yang jelas untuk murid. JANGAN tambah fakta baharu yang tiada dalam teks; jika tidak pasti, kekalkan ayat asal. Pilih tahun, subjek dan sub-topik.\nRujukan (tahun|subjek|sub-topik):\n${NO.map(x=>x.y+'|'+x.s+'|'+x.n).join('\n')}\nKod subjek: bm,bi,mat,sains,pi,moral,sejarah,rbt,quran,akidah,ibadah,sirah,adab,hadis,jawi,arab.\nKembalikan JSON sahaja: {"tahun":1-6,"subjek":"kod","subtopik":"nama daripada rujukan atau sub-topik baharu","tajuk":"","nota":"markdown: # untuk tajuk kecil, - untuk titik, 1. untuk langkah, **tebal** untuk istilah penting, ayat pendek mengikut aras murid, susunan idea dikekalkan${k?'; letakkan penanda [gambar:N] (N=1 hingga '+k+') pada baris sendiri di tempat sesuai':''}","sorotan":["3 hingga 6 titik penting"],"glosari":[["istilah","definisi ringkas"]],"soalan":[8 hingga 12 objek dengan jenis berbeza: ${QS}]}\nTeks:\n${txt.slice(0,11000)}`;
+ const r=await sm.json(pr);return typeof r=='string'?JSON.parse(r):r}
+async function aiQ(n){const sm=await gs();if(!sm)return null;
+ const r=await sm.json(`Berdasarkan nota sekolah rendah berikut sahaja, jana 10 soalan latihan dengan jenis berbeza. Kembalikan JSON sahaja: {"soalan":[${QS}]}\nNota:\n${n.body.slice(0,9000)}`);return (typeof r=='string'?JSON.parse(r):r).soalan}
+function fq(n){const q=[],g=n.gl||[];if(g.length>=3){q.push({t:'match',pairs:g.slice(0,4),e:''});g.slice(0,6).forEach((x,i)=>{q.push({t:'mcq',q:'Apakah maksud '+x[0]+'?',o:[x[1],...SH(g.filter((_,j)=>j!=i)).slice(0,3).map(z=>z[1])],e:x[0]+': '+x[1]})})}
+ const ss=sent(n.body);(n.body.match(/\*\*(.+?)\*\*/g)||[]).slice(0,6).forEach(b=>{const w=b.slice(2,-2),s=ss.find(z=>z.includes(w));if(s)q.push({t:'blank',q:s.replace(w,'____'),a:w,alt:[],e:'Jawapan: '+w})});return q}
+function md2(t,im){let h='',m=0;const cl=()=>{if(m){h+=m=='u'?'</ul>':m=='o'?'</ol>':'</table>';m=0}},b=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ esc(t).split('\n').forEach(l=>{let x;
+  if(x=l.match(/^- (.*)/)){if(m!='u'){cl();h+='<ul>';m='u'}h+='<li>'+b(x[1])+'</li>'}
+  else if(x=l.match(/^\d+\. (.*)/)){if(m!='o'){cl();h+='<ol>';m='o'}h+='<li>'+b(x[1])+'</li>'}
+  else if(l.includes(' | ')){if(m!='t'){cl();h+='<table>';m='t'}h+='<tr>'+l.split(' | ').map(c=>'<td>'+b(c)+'</td>').join('')+'</tr>'}
+  else{cl();if(x=l.match(/^\[gambar:(\d+)\]$/)){const s=im&&im[+x[1]-1];if(s)h+=`<img src="${s}">`}else if(x=l.match(/^#+ (.*)/))h+='<h3>'+b(x[1])+'</h3>';else if(l.trim())h+='<p>'+b(l)+'</p>'}});cl();return h}
+const TL={mcq:'Aneka pilihan',tf:'Betul atau salah',blank:'Isi tempat kosong',match:'Padanan (seret dan lepas)',subj:'Subjektif'};
+function nr(id){const n=DB.notes.find(x=>x.id==id);if(!n)return;const im=n.imgs||(n.img?[n.img]:[]),qs=n.qs||[],mq=n.qz&&n.qz.length?n.qz:qs.filter(q=>q.t=='mcq').slice(0,3).map(q=>({q:q.q,o:q.o,e:q.e,j:q.j})),r=(U.nsc||{})[id];
+ A.innerHTML=`<button class="btn alt sm" onclick="tpc('${modOf(n.s)}','${n.s}',${n.y})">⬅</button><div class="card nt"><h2>${esc(n.title)}</h2>${n.tk&&n.tk.length?`<div class="card" style="background:var(--d);color:#2b2f45"><b>Sorotan nota penting</b><ul>${n.tk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div>${md2(n.body,im)}</div>${n.gl&&n.gl.length?`<h3>Glosari istilah penting</h3><dl>${n.gl.map(g=>`<dt><b>${esc(g[0])}</b></dt><dd>${esc(g[1])}</dd>`).join('')}</dl>`:''}</div>${qs.length?`<div class="card"><b>Latihan dan ujian daripada nota ini</b> <small>(${qs.length} soalan)</small>${r?`<div class="pg">Terbaik ${r.best}% · Terkini ${r.last}%</div>`:''}<div class="row"><button class="btn sm" onclick="nrun('${id}','l',${Math.min(5,qs.length)})">Generate soalan</button><button class="btn sm" onclick="more('${id}')">Jana lagi (AI)</button><button class="btn sm alt" onclick="nuj('${id}')">Ujian</button></div></div>`:''}<div id="qz"></div>`;
+ if(mq.length)nq({...n,qz:mq})}
+function nuj(id){const n=DB.notes.find(x=>x.id==id),k=n.qs.length;A.innerHTML=`<button class="btn alt sm" onclick="nr('${id}')">⬅</button><h2>Mod Ujian</h2><div class="card">Pilih bilangan soalan (${k} tersedia)<div class="row">${[5,10,15,20].filter(x=>x<k).concat(k).map(x=>`<button class="btn sm" onclick="nrun('${id}','u',${x})">${x}</button>`).join('')}</div></div>`}
+function nrun(id,mode,cnt){const n=id=='tmp'?TMP:DB.notes.find(x=>x.id==id),qs=pickQ(n,id,cnt);let i=0,ok=0,w=[];const T0=Date.now();clearInterval(SS);SS=setInterval(()=>{const e=$('#st');if(e)e.textContent='⏱ '+fm(Math.round((Date.now()-T0)/1000))},1000);
+ const done=(r,q)=>{if(r)ok++;else w.push(q)},nx=()=>{i++;dr()},fb=(r,q,x)=>{if(mode=='u'){nx();return}$('#fb').innerHTML=`<p style="color:${r?'var(--ok)':'#c0504d'}">${r?'Betul!':'Belum betul.'} ${esc(q.e||'')}${q.j?'<br>Jalan kerja: '+esc(q.j):''}${x||''}</p><button class="btn" id="nx2">Seterusnya ➜</button>`;$('#nx2').onclick=nx};
+ const ans=q=>q.t=='mcq'?q.o[0]:q.t=='tf'?(q.a?'Betul':'Salah'):q.t=='blank'?q.a:q.t=='subj'?q.model:q.pairs.map(p=>p[0]+' = '+p[1]).join('; ');
+ const fin=()=>{clearInterval(SS);const d=Math.round((Date.now()-T0)/1000),p=qs.length?Math.round(ok/qs.length*100):0,wn=mode=='u'&&p>=80;U.nsc=U.nsc||{};const s=U.nsc[id]||(U.nsc[id]={});s.last=p;s.best=Math.max(s.best||0,p);U.st[n.s]=(U.st[n.s]||0)+d;if(wn)U.r=(U.r||0)+1;save();
+  A.innerHTML=kiki(wn?`Hebat, ${U.nick}! Kamu dapat hadiah!`:`Tahniah, ${U.nick}!`)+`<div class="card"><div class="big">${wn?'🏆':'⭐'}</div><div class="word">${ok}/${qs.length}</div><p>Markah: <b>${p}%</b> · Masa ${fm(d)}</p></div>`+(w.length?`<div class="card" style="text-align:left"><b>Soalan salah</b>${w.map(q=>`<p>${esc(q.q||'Padankan istilah')}<br>Jawapan: <b>${esc(ans(q))}</b><br>${esc(q.e||'')}${q.j?'<br>Jalan kerja: '+esc(q.j):''}</p>`).join('')}</div>`:'')+`<button class="btn" onclick="${XT(id,n)}">Selesai</button>`};
+ const dr=()=>{if(i>=qs.length){fin();return}const q=qs[i];A.innerHTML=`<div class="pg">${i+1}/${qs.length} · ${TL[q.t]||''} · <span id="st">⏱ 00:00</span></div><button class="btn alt sm" onclick="clearInterval(SS);${XT(id,n)}">⬅ Keluar</button><div class="card" style="text-align:left" id="qb"></div><div id="fb"></div>`;const B=$('#qb');
+  if(q.t=='mcq'){const o=SH(q.o);B.innerHTML=`<p>${esc(q.q)}</p><div class="row">${o.map((x,j)=>`<button class="btn" data-j="${j}">${esc(x)}</button>`).join('')}</div>`;B.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const r=o[+b.dataset.j]===q.o[0];done(r,q);B.querySelectorAll('[data-j]').forEach(x=>{x.disabled=true;if(o[+x.dataset.j]===q.o[0])x.classList.add('done')});if(!r)b.classList.add('no');fb(r,q)})}
+  else if(q.t=='tf'){B.innerHTML=`<p>${esc(q.q)}</p><div class="row"><button class="btn" data-v="1">Betul</button><button class="btn" data-v="0">Salah</button></div>`;B.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const r=(b.dataset.v=='1')===!!q.a;done(r,q);B.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);fb(r,q)})}
+  else if(q.t=='blank'){B.innerHTML=`<p>${esc(q.q)}</p><input id="ba" placeholder="Jawapan"><button class="btn" id="bs">Semak</button>`;$('#bs').onclick=()=>{const v=$('#ba').value.trim().toLowerCase(),r=[q.a,...(q.alt||[])].some(z=>String(z).trim().toLowerCase()===v);done(r,q);$('#bs').disabled=true;fb(r,q,r?'':' Jawapan: <b>'+esc(q.a)+'</b>')}}
+  else if(q.t=='subj'){B.innerHTML=`<p>${esc(q.q)}</p><textarea id="ba" rows="4" ${TA}></textarea><button class="btn" id="bs">Hantar</button>`;$('#bs').onclick=()=>{const v=$('#ba').value.toLowerCase(),p=q.pts||[],h=p.filter(z=>v.includes(String(z).toLowerCase())).length,r=p.length?h/p.length>=.6:v.length>20;done(r,q);$('#bs').disabled=true;fb(r,q,`<br>Jawapan contoh: ${esc(q.model||'')}<br>Kata kunci ditemui: ${h}/${p.length}`)}}
+  else{const P2=q.pairs;let left=P2.length,wr=0;B.innerHTML=`<p>Seret istilah ke maksud yang betul</p><div class="row">${SH(P2).map(p=>`<div class="chip" style="font-size:18px" data-w="${esc(p[0])}">${esc(p[0])}</div>`).join('')}</div><br><div class="row">${SH(P2).map(p=>`<div class="slot" style="font-size:16px;min-width:140px" data-w="${esc(p[0])}">${esc(p[1])}</div>`).join('')}</div>`;
+   B.querySelectorAll('.chip').forEach(c=>{c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY;c.style.zIndex=9;c.onpointermove=m=>{c.style.transform=`translate(${m.clientX-sx}px,${m.clientY-sy}px)`};c.onpointerup=m=>{c.onpointermove=c.onpointerup=null;c.style.pointerEvents='none';const t=document.elementFromPoint(m.clientX,m.clientY);c.style.pointerEvents='';const s=t&&t.closest('.slot');if(s&&s.dataset.w===c.dataset.w&&!s.classList.contains('ok')){s.classList.add('ok');s.innerHTML='<b>'+c.innerHTML+'</b>: '+s.innerHTML;c.remove();if(--left==0){done(wr==0,q);fb(wr==0,q)}}else{c.style.transform='';c.style.zIndex='';wr++}}}})}};dr()}
+function nup(s,y){UPC=s?{s,y}:{};A.innerHTML=`<button class="btn alt sm" onclick="nadm()">⬅</button><div class="card" style="text-align:left"><h2>Muat naik nota</h2><p>Format: DOCX (disyorkan, gambar turut diambil), PDF, TXT, MD, CSV atau XLSX. Sistem menyusun nota, mengesan tahun, subjek dan sub-topik, serta menjana soalan. Semak hasilnya dalam editor sebelum diterbitkan.</p><p class="pg">Jika AI tersedia, teks nota dihantar kepada Claude untuk dianalisis.</p><input type="file" id="uf" accept=".pdf,.docx,.txt,.md,.markdown,.csv,.xlsx"><div id="ur" class="pg"></div></div>`;$('#uf').onchange=async e=>{const f=e.target.files[0];if(f)try{await proc(f)}catch(x){$('#ur').textContent='Gagal memproses fail: '+(x.message||x.code||x)}}}
+async function proc(f){const st=$('#ur');st.textContent='Membaca fail...';const{B,I}=await ext2(f),mdt=b2m(B);if(!mdt.trim()&&!I.length){st.textContent='Tiada teks ditemui dalam fail ini (mungkin imbasan imej).';return}
+ const imgs=[];for(const s of I.slice(0,10))imgs.push(await shr(s));let pre,msg='';
+ try{st.textContent='Menganalisis nota...';const o=await aiN(mdt,f.name,imgs.length);if(o){const y=+o.tahun||1;pre={y,s:o.subjek||'bm',n:near(y,o.subjek,o.subtopik),title:o.tajuk||f.name,body:o.nota||mdt,tk:o.sorotan||[],gl:o.glosari||[],qs:o.soalan||[],imgs};msg='Disusun oleh AI. Semak kandungan dengan teliti sebelum diterbitkan.'}else msg='AI tidak tersedia. Menggunakan susunan automatik biasa.'}catch(e){msg='AI gagal ('+(e.message||e.code||'ralat')+'). Menggunakan susunan automatik biasa.'}
+ if(!pre){const c=cls(mdt,f.name);pre={...c,title:f.name.replace(/\.[^.]+$/,''),body:mdt,tk:sent(mdt).slice(0,5),gl:[],qs:[],imgs}}
+ pre.body=pre.body.slice(0,30000);pre.fn=f.name;if(UPC.s){pre.s=UPC.s;pre.y=UPC.y;pre.n=near(pre.y,pre.s,pre.n)}ned(null,pre,msg)}
+function ned(id,pre,msg){const n=id?JSON.parse(JSON.stringify(DB.notes.find(x=>x.id==id))):{id:'',y:NY,s:'bm',n:'',title:'',body:'',tk:[],imgs:[],gl:[],qs:[],st:'draf',...(pre||{})};n.imgs=n.imgs||(n.img?[n.img]:[]);n.qs=n.qs||[];n.gl=n.gl||[];n.tk=n.tk||[];
+ const sb=[...SUB.srk,...SUB.sra].map(s=>`<option value="${s[0]}"${s[0]==n.s?' selected':''}>${modOf(s[0])=='srk'?'SRK':'SRA'} · ${s[1]}</option>`).join('');
+ A.innerHTML=`<button class="btn alt sm" onclick="nadm()">⬅</button><div class="card" style="text-align:left"><h2>Editor nota</h2>${msg?`<p class="pg">${esc(msg)}</p>`:''}<p class="pg">Kategori (dikesan automatik, boleh diubah)</p><select id="ey" ${SEL}>${[1,2,3,4,5,6].map(y=>`<option${y==n.y?' selected':''}>${y}</option>`).join('')}</select> <select id="es" ${SEL}>${sb}</select><input id="en" placeholder="Sub-topik" value="${esc(n.n)}"><input id="et" placeholder="Tajuk nota" value="${esc(n.title)}"><p class="pg">Teks nota. # tajuk kecil, - titik, 1. langkah, **tebal**, [gambar:N] untuk letak gambar.</p><textarea id="eb" rows="12" ${TA}>${esc(n.body)}</textarea><p class="pg">Gambar</p><div id="gl2"></div><input type="file" id="ei" accept="image/*"><p class="pg">Sorotan nota penting (satu titik setiap baris) <button class="btn sm alt" id="eg">Cadang daripada teks</button></p><textarea id="ek" rows="4" ${TA}>${esc(n.tk.join('\n'))}</textarea><p class="pg">Glosari (istilah: definisi, satu setiap baris)</p><textarea id="el" rows="3" ${TA}>${esc(n.gl.map(g=>g[0]+': '+g[1]).join('\n'))}</textarea><p class="pg">Soalan latihan dan ujian <button class="btn sm alt" id="jq">Jana soalan</button></p><div id="ql"></div><div class="row"><button class="btn alt" id="pv2">Pratonton</button><button class="btn alt" id="sd">Simpan draf</button><button class="btn" id="sp">Terbitkan</button></div><div id="er" class="er"></div><div id="pw" class="card nt"></div></div>`;
+ const rd=()=>{n.y=+$('#ey').value;n.s=$('#es').value;n.n=$('#en').value.trim()||'Umum';n.title=$('#et').value.trim();n.body=$('#eb').value;n.tk=$('#ek').value.split('\n').map(z=>z.trim()).filter(Boolean);n.gl=$('#el').value.split('\n').map(z=>{const i=z.indexOf(':');return i>0?[z.slice(0,i).trim(),z.slice(i+1).trim()]:null}).filter(Boolean)};
+ const gal=()=>{$('#gl2').innerHTML=n.imgs.map((s,k)=>s?`<span style="display:inline-block;margin:4px;text-align:center"><img src="${s}" style="height:70px;border-radius:8px"><br><small>[gambar:${k+1}]</small><br><button class="btn sm alt" data-g="${k}">Buang</button></span>`:'').join('')||'<span class="pg">Tiada gambar. Gambar dalam fail DOCX diambil secara automatik.</span>';$('#gl2').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{rd();n.imgs[+b.dataset.g]='';gal()})};
+ const ql=()=>{$('#ql').innerHTML=n.qs.map((q,k)=>`<p>${k+1}. <small>[${TL[q.t]||q.t}]</small> ${esc(q.q||(q.pairs?q.pairs.map(p=>p[0]).join(', '):''))} <button class="btn sm alt" data-q="${k}">Buang</button></p>`).join('')||'<span class="pg">Belum ada soalan.</span>';$('#ql').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{rd();n.qs.splice(+b.dataset.q,1);ql()})};gal();ql();
+ $('#ei').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{rd();n.imgs.push(await shr(r.result));$('#eb').value=n.body+'\n\n[gambar:'+n.imgs.length+']';gal()};r.readAsDataURL(f)};
+ $('#eg').onclick=()=>{$('#ek').value=sent($('#eb').value).slice(0,5).join('\n')};
+ $('#jq').onclick=async()=>{rd();$('#er').textContent='Menjana soalan...';try{let q=await aiQ(n);if(!q||!q.length)q=fq(n);n.qs=n.qs.concat(q);$('#er').textContent=q.length?'':'Tiada soalan dapat dijana. Tambah glosari atau teks bertanda **tebal**.'}catch(x){const q=fq(n);n.qs=n.qs.concat(q);$('#er').textContent='AI tidak tersedia; soalan asas dijana daripada glosari dan istilah tebal.'}ql()};
+ $('#pv2').onclick=()=>{rd();$('#pw').innerHTML=md2(n.body,n.imgs)};
+ const sv=st=>{rd();if(!n.title){$('#er').textContent='Sila isi tajuk nota.';return}const x={...n,st};DB.notes=DB.notes||[];if(x.id)DB.notes=DB.notes.map(z=>z.id==x.id?x:z);else{x.id=String(Date.now());DB.notes.push(x)}save();if(!SAVEOK){$('#er').textContent='Storan penuh. Buang beberapa gambar atau nota lama.';return}nadm()};
+ $('#sd').onclick=()=>sv('draf');$('#sp').onclick=()=>sv('terbit')}
+let UPC={},NF={s:0,y:0},TMP={},NU={};
+const XT=(id,n)=>id=='tmp'?`tpc('${n.m}','${n.s}',${n.y})`:`nr('${id}')`;
+async function pdfImgs(pg){const o=await pg.getOperatorList(),r=[],OP=pdfjsLib.OPS;for(let k=0;k<o.fnArray.length&&r.length<5;k++){const f=o.fnArray[k];if(f!=OP.paintImageXObject&&f!=OP.paintJpegXObject)continue;const nm=o.argsArray[k][0],im=await Promise.race([new Promise(res=>{try{pg.objs.get(nm,res)}catch(e){res(null)}}),new Promise(res=>setTimeout(()=>res(null),3000))]);if(!im||im.width<80||im.height<80)continue;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d');if(im.bitmap)g.drawImage(im.bitmap,0,0);else{const id=g.createImageData(im.width,im.height),s=im.data,d=id.data;if(im.kind==3)d.set(s);else if(im.kind==2)for(let a=0,b=0;a<s.length;a+=3,b+=4){d[b]=s[a];d[b+1]=s[a+1];d[b+2]=s[a+2];d[b+3]=255}else continue;g.putImageData(id,0,0)}r.push(cv.toDataURL('image/jpeg',.8))}return r}
+function pickQ(n,id,cnt){const k=id=='tmp'?'tmp'+n.s+n.y+n.n:id,u=NU[k]||(NU[k]=new Set()),key=q=>q.q||JSON.stringify(q.pairs);let r=SH(n.qs.filter(q=>!u.has(key(q)))).slice(0,cnt);if(r.length<cnt){u.clear();r=r.concat(SH(n.qs.filter(q=>!r.includes(q))).slice(0,cnt-r.length))}r.forEach(q=>u.add(key(q)));return r}
+async function more(id){const n=DB.notes.find(x=>x.id==id),el=$('#qz');el.innerHTML='<p class="pg">Menjana soalan baharu...</p>';try{const q=await aiQ(n);if(!q||!q.length)throw new Error('AI tidak tersedia');const ex=new Set(n.qs.map(x=>x.q||JSON.stringify(x.pairs)));n.qs=n.qs.concat(q.filter(x=>!ex.has(x.q||JSON.stringify(x.pairs))));save();nr(id)}catch(e){el.innerHTML='<p class="er">Tidak dapat menjana soalan: '+esc(e.message||e.code||'ralat')+'</p>'}}
+function nadm(s,y){if(s===undefined&&y===undefined){s=NF.s;y=NF.y}else NF={s,y};bk(0);const all=(DB.notes||[]).filter(x=>(!s||x.s==s)&&(!y||x.y==y)).sort((a,b)=>a.y-b.y||a.s.localeCompare(b.s)||a.n.localeCompare(b.n));let last='';
+ A.innerHTML=`<button class="btn alt sm" onclick="${s?`tpc('${modOf(s)}','${s}',${y})`:'pd()'}">⬅</button><div class="card" style="text-align:left"><h2>Urus nota${s?' · '+subjName(modOf(s),s)+' Tahun '+y:''}</h2><button class="btn" onclick="nup(${s?`'${s}',${y}`:''})">Muat naik fail nota</button><button class="btn alt" onclick="ned()">Tulis nota baharu</button>${all.map(x=>{const h=x.y+'|'+x.s+'|'+x.n,hd=h!=last?`<h4>Tahun ${x.y} · ${subjName(modOf(x.s),x.s)} · ${esc(x.n)}</h4>`:'';last=h;return hd+`<p>${esc(x.title)}<br><span class="pg">Fail: ${esc(x.fn||'ditulis manual')} · ${x.st=='terbit'?'Diterbitkan':'Draf'} · ${(x.qs||[]).length} soalan · ${(x.imgs||[]).filter(Boolean).length} gambar</span><br><button class="btn sm" onclick="ned('${x.id}')">Edit</button><button class="btn sm alt" onclick="ndel('${x.id}')">Padam</button></p>`}).join('')||'<p>Belum ada nota.</p>'}</div>`}
+function nsec(m,s,y){const sb=nsub(s,y),pub=n=>(DB.notes||[]).filter(x=>x.y==y&&x.s==s&&x.n==n&&x.st=='terbit');
+ return`<div class="card" style="text-align:left"><h3>Nota Tahun ${y}</h3>${sb.map((n,i)=>{const ls=pub(n),k=ls.reduce((a,x)=>a+(x.qs||[]).length,0);return`<div style="margin:10px 0"><b>${esc(n)}</b>${ls.length?`<div>${ls.map(x=>`<button class="btn sm" onclick="nr('${x.id}')">${esc(x.title)}</button>`).join('')}${k?`<button class="btn sm alt" onclick="gq('${s}',${y},${i})">Generate soalan</button>`:''}</div>`:'<div class="pg">Belum ada nota.</div>'}</div>`}).join('')||'<p class="pg">Belum ada sub-topik.</p>'}<button class="btn alt sm" onclick="gate(()=>nadm('${s}',${y}))">Panel guru (muat naik dan urus nota)</button></div>`}
+function gq(s,y,i){const n=nsub(s,y)[i],q=(DB.notes||[]).filter(x=>x.y==y&&x.s==s&&x.n==n&&x.st=='terbit').flatMap(x=>x.qs||[]);TMP={id:'tmp',m:modOf(s),s,y,n,qs:q};nrun('tmp','l',Math.min(5,q.length))}
+function tpc(m,s,y){tpc0(m,s,y);A.insertAdjacentHTML('beforeend',nsec(m,s,y))}
+function rs(){A.innerHTML=kiki('Padam data SRK dan SRA?')+'<button class="btn alt" onclick="U.sc={};U.st={};U.last=null;U.ls=null;save();pd()">Ya, reset</button><button class="btn" onclick="pd()">Batal</button>'}
+function drag(q,nx,i,n){let left=q.d.length,wr=0;
+ A.innerHTML=`${hd(i,n)}<div class="prompt">Seret gambar ke perkataan</div><div class="row">${SH(q.d).map(([h,w])=>`<div class="chip" data-w="${w}">${h}</div>`).join('')}</div><br><div class="row">${SH(q.d).map(([h,w])=>`<div class="slot" data-w="${w}">${w}</div>`).join('')}</div>`;say(q.s);
+ A.querySelectorAll('.chip').forEach(c=>{c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY;c.style.zIndex=9;
+  c.onpointermove=m=>{c.style.transform=`translate(${m.clientX-sx}px,${m.clientY-sy}px)`};
+  c.onpointerup=m=>{c.onpointermove=c.onpointerup=null;c.style.pointerEvents='none';const t=document.elementFromPoint(m.clientX,m.clientY);c.style.pointerEvents='';const s=t&&t.closest('.slot'),w=c.dataset.w;
+   if(s&&s.dataset.w===w&&!s.classList.contains('ok')){s.classList.add('ok');s.innerHTML=c.innerHTML+' '+w;c.remove();rec(w,true);say(w);if(--left==0){sc(wr==0);setTimeout(nx,900)}}
+   else{c.style.transform='';c.style.zIndex='';wr++;rec(w,false);say('Cuba lagi ya, '+U.nick)}}}})}
+const ENG={mcq,eja,baca,tulis,drag};
+function report(){bk(0);const g=[],w=[];for(const k in U.s){const x=U.s[k];if(x.g>=2&&x.g>x.b)g.push(k);else if(x.b>0&&x.b>=x.g)w.push(k)}
+ const dn=Object.entries(U.p).map(([k,v])=>{const[l,t]=k.split(':');return`Tahap ${l} · ${TP.find(x=>x.id==t).n}: ${v} aktiviti siap`});
+ A.innerHTML=`<button class="btn alt sm" onclick="home()">⬅</button><div class="card"><h2>Laporan ${U.nick}</h2><p><b>Hadiah:</b> ${U.r||0} 🏆</p><p><b>Masa belajar:</b> ${Math.round(U.t/60)} minit</p><p><b>Sesi terkini:</b><br>${(U.l||[]).slice(-10).reverse().map(x=>`${x.n}: ${fm(x.d)}${x.sc?' · markah '+x.sc:''}${x.f?'':' (belum siap)'}`).join('<br>')||'Belum ada'}</p><p><b>Aktiviti siap:</b><br>${dn.join('<br>')||'Belum ada'}</p><p><b>Sudah dikuasai:</b> ${g.join(', ')||'-'}</p><p><b>Perlu latihan:</b> ${w.join(', ')||'-'}</p></div><button class="btn" onclick="window.print()">🖨️ Cetak</button><button class="btn alt" onclick="rr()">Reset Laporan</button>`}
+setInterval(()=>{if(U&&!document.hidden){U.t+=10;save()}},10000);
+/* ===== Versi 2.5: suara, kesan bunyi, Sifir ===== */
+const zsh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let MUTE=false;try{MUTE=localStorage.getItem('kiki_mute')=='1'}catch(e){}
+let VOICES=[],TTSOK=null,TOASTED=false,UT=null;
+const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}};
+try{if('speechSynthesis' in window){loadV();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',loadV);else speechSynthesis.onvoiceschanged=loadV}}catch(e){}
+const nl=l=>String(l||'').toLowerCase().replace('_','-');
+const pickV=l=>{const L=nl(l),p=L.slice(0,2);let v=VOICES.find(x=>nl(x.lang)==L)||VOICES.find(x=>nl(x.lang).startsWith(p));if(!v&&p=='ms')v=VOICES.find(x=>/^id/i.test(x.lang));return v||null};
+function toast(m){const o=document.getElementById('tst');if(o)o.remove();const d=document.createElement('div');d.id='tst';d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:10px 16px;z-index:98;max-width:88%;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.25)';d.innerHTML=m;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+function noTTS(m){if(TOASTED)return;TOASTED=true;toast('🔈 '+m+' Ketik <b>🔈 Uji</b> di bahagian atas untuk semak.')}
+const sayL=(t,l,rate,pitch)=>{
+ t=String(t==null?'':t).replace(/<[^>]*>/g,'').trim();
+ if(!t||MUTE)return;
+ if(!('speechSynthesis' in window)){noTTS('Pelayar ini tidak menyokong suara komputer.');return}
+ try{const ss=speechSynthesis;
+  if(ss.speaking||ss.pending)ss.cancel();
+  if(ss.paused)ss.resume();
+  const u=new SpeechSynthesisUtterance(t);u.lang=l||'ms-MY';const v=pickV(u.lang);if(v)u.voice=v;
+  u.rate=rate||.8;u.pitch=pitch||1;u.volume=1;let st=0;
+  u.onstart=()=>{st=1;TTSOK=true};
+  u.onerror=e=>{const er=e&&e.error;if(er&&er!='canceled'&&er!='interrupted'){TTSOK=false;noTTS('Suara komputer gagal ('+er+').')}};
+  UT=u;
+  clearTimeout(sayL.t);sayL.t=setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){noTTS('Suara tidak dapat dimainkan.')}},80);
+  clearTimeout(sayL.w);sayL.w=setTimeout(()=>{if(!st&&TTSOK!==true)noTTS('Tiada suara dikesan daripada peranti.')},2500);
+ }catch(e){noTTS('Suara komputer tidak tersedia.')}};
+let AC=null;
+const ac=()=>{try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state=='suspended')AC.resume();return AC}catch(e){return null}};
+function ztone(f,t0,d,ty,v,f2){const c=AC;if(!c)return;const n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,n+t0);if(f2)o.frequency.linearRampToValueAtTime(f2,n+t0+d);g.gain.setValueAtTime(.0001,n+t0);g.gain.exponentialRampToValueAtTime(v||.2,n+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);o.connect(g);g.connect(c.destination);o.start(n+t0);o.stop(n+t0+d+.03)}
+const ZS={
+ ok:()=>{ztone(660,0,.12,'sine',.25);ztone(880,.1,.18,'sine',.25)},
+ no:()=>ztone(240,0,.2,'triangle',.18,150),
+ win:()=>{[523,659,784,1047].forEach((f,i)=>ztone(f,i*.12,.2,'triangle',.22));ztone(1047,.5,.4,'sine',.2)},
+ star:()=>{ztone(784,0,.12,'sine',.2);ztone(1175,.1,.25,'sine',.2)},
+ click:()=>ztone(520,0,.04,'sine',.06),
+ pick:()=>ztone(400,0,.05,'sine',.1),
+ drop:()=>{ztone(300,0,.08,'sine',.2);ztone(450,.06,.1,'sine',.15)},
+ tick:()=>ztone(900,0,.05,'square',.07),
+ end:()=>{ztone(440,0,.25,'sawtooth',.15);ztone(330,.25,.25,'sawtooth',.15);ztone(220,.5,.4,'sawtooth',.15)},
+ combo:()=>{ztone(700,0,.08,'sine',.2);ztone(900,.07,.08,'sine',.2);ztone(1200,.14,.15,'sine',.2)}};
+let ZL={};
+function sfx(n){if(MUTE)return;const now=Date.now();if(ZL[n]&&now-ZL[n]<200)return;ZL[n]=now;if(!ac())return;try{ZS[n]()}catch(e){}}
+function sfxFor(t){t=String(t);if(/^(Cuba lagi|Belum)/i.test(t))sfx('no');else if(/hadiah/i.test(t))sfx('win');else if(/^Tahniah/i.test(t))sfx('star');else if(/^(Pandai|Betul|Bagus)/i.test(t))sfx('ok')}
+const say=t=>{sfxFor(t);sayL(t,'ms-MY',.8,1.2)};
+function zmute(){MUTE=!MUTE;try{localStorage.setItem('kiki_mute',MUTE?'1':'0')}catch(e){}try{if(MUTE)speechSynthesis.cancel()}catch(e){}zbtn()}
+function zbtn(){const b=document.getElementById('zm');if(b)b.textContent=MUTE?'🔇 Bisu':'🔊 Bunyi'}
+function zdlg(t,m,yes,no,cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:99';d.innerHTML=`<div class="card" style="max-width:340px"><h3>${t}</h3><p>${m}</p><button class="btn alt" id="zy">${yes}</button><button class="btn" id="zn">${no}</button></div>`;document.body.appendChild(d);document.getElementById('zn').onclick=()=>d.remove();document.getElementById('zy').onclick=()=>{d.remove();cb()}}
+function ztest(){const old=document.getElementById('zp');if(old){old.remove();return}
+ loadV();const sup='speechSynthesis' in window,ms=pickV('ms-MY'),fr=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+ const L=[];L.push(sup?'Suara komputer: disokong oleh pelayar.':'Suara komputer: <b>tidak disokong</b> oleh pelayar ini.');
+ L.push('Bilangan suara pada peranti: <b>'+VOICES.length+'</b>.');
+ L.push(ms?'Suara Melayu: <b>'+esc(ms.name)+'</b> ('+esc(ms.lang)+').':'Suara Melayu: <b>tiada</b>'+(VOICES.length?'. Suara lain akan digunakan.':'.'));
+ if(MUTE)L.push('<b>Mod Bisu sedang dihidupkan.</b>');
+ if(fr)L.push('Halaman ini dibuka dalam bingkai. Sesetengah pelayar menyekat suara di sini. Cuba buka dalam tab baharu atau guna aplikasi desktop.');
+ const d=document.createElement('div');d.id='zp';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:99';
+ d.innerHTML=`<div class="card" style="max-width:380px;text-align:left;max-height:90vh;overflow:auto"><h3>🔈 Uji Suara</h3><p>1. Kesan bunyi: <button class="btn sm" id="z1">▶ Main bunyi</button></p><p>2. Suara komputer: <button class="btn sm" id="z2">▶ Sebut "Hai Kiki"</button></p><div class="pg" style="line-height:1.6">${L.join('<br>')}</div><p class="pg">Jika kesan bunyi kedengaran tetapi suara komputer tidak, tambah suara Melayu atau Indonesia dalam tetapan Teks-ke-Ucapan peranti, atau cuba pelayar lain (Chrome atau Edge disyorkan).</p><button class="btn" id="z3">Tutup</button></div>`;
+ document.body.appendChild(d);
+ document.getElementById('z1').onclick=()=>{const m=MUTE;MUTE=false;sfx('win');MUTE=m};
+ document.getElementById('z2').onclick=()=>{const m=MUTE;MUTE=false;sayL('Hai, saya Kiki','ms-MY',.8,1.2);MUTE=m};
+ document.getElementById('z3').onclick=()=>d.remove()}
+(function(){
+ const st=document.createElement('style');st.textContent='#snd{text-align:right;padding:6px 8px 0}#snd .btn{font-size:14px;padding:6px 10px;margin:2px;border-radius:14px}.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:10px auto}.kp .btn{font-size:30px;margin:0;padding:14px 0}.sfq{font-size:72px;font-weight:700;margin:10px 0}.sfa{font-size:56px;min-height:76px;border:3px dashed var(--mut);border-radius:18px;max-width:260px;margin:0 auto;line-height:76px}.nm{width:120px;text-align:center;display:inline-block}';document.head.appendChild(st);
+ document.body.insertAdjacentHTML('afterbegin','<div id="snd"><button class="btn alt sm" id="zm" onclick="zmute()"></button><button class="btn alt sm" id="zt" onclick="ztest()">🔈 Uji</button></div>');zbtn();
+ document.addEventListener('pointerdown',e=>{ac();if(e.target.closest&&e.target.closest('.chip'))sfx('pick')},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#snd'))sfx('click')},true);
+ try{new MutationObserver(ms=>{for(const m of ms){const c=m.target.classList;if(!c)continue;const o=m.oldValue||'';if(c.contains('no')&&!/(^|\s)no(\s|$)/.test(o))sfx('no');else if(c.contains('ok')&&!/(^|\s)ok(\s|$)/.test(o))sfx('drop');else if(c.contains('bl')&&c.contains('f')&&!/(^|\s)f(\s|$)/.test(o))sfx('drop')}}).observe(A,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true})}catch(e){}
+})();
+
+/* ===== Sifir ===== */
+let SF={sf:[2,3,4,5],mx:12,n:100,mn:10,tg:'',th:'kereta'},G=null;
+const SFT={kereta:['🏎️','🏁','Kereta lumba'],roket:['🚀','🌕','Roket'],haiwan:['🐇','🥕','Haiwan']};
+const sfKey=s=>[s.sf.slice().sort((a,b)=>a-b).join(','),s.mx,s.n,s.mn].join('|');
+const sfDesc=s=>'Sifir '+s.sf.slice().sort((a,b)=>a-b).join(', ')+' · hingga ×'+s.mx+' · '+s.n+' soalan · '+(s.mn?s.mn+' minit':'tiada had masa');
+const sfBoard=k=>((DB.sf||{})[k]||[]);
+function sfLB(k){const b=sfBoard(k).slice(0,5);return b.length?`<table style="width:100%;border-collapse:collapse;font-size:18px"><tr><th>#</th><th style="text-align:left">Nama</th><th>Betul</th><th>Masa</th></tr>${b.map((e,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td style="text-align:left">${esc(e.n)}</td><td>${e.c}${e.ok?' ✅':''}</td><td>${fm(e.d)}</td></tr>`).join('')}</table>`:'<p class="pg">Belum ada rekod untuk tetapan ini. Jadilah yang pertama!</p>'}
+const pint=x=>{const n=parseInt(x);return isNaN(n)?null:n};
+function sfRead(){const g=id=>{const e=document.getElementById(id);return e?e.value:null};let v;
+ if((v=g('sfm'))!==null){const n=pint(v);SF.mx=Math.max(1,Math.min(99,n===null?12:n))}
+ if((v=g('sfn'))!==null){const n=pint(v);SF.n=Math.max(1,Math.min(999,n===null?100:n))}
+ if((v=g('sft'))!==null){const n=pint(v);SF.mn=Math.max(0,Math.min(180,n===null?10:n))}
+ if((v=g('sfg'))!==null)SF.tg=v.trim().slice(0,80)}
+function sfSet(k,v){sfRead();SF[k]=v;sf0()}
+function sfTg(n){sfRead();const i=SF.sf.indexOf(n);if(i<0)SF.sf.push(n);else SF.sf.splice(i,1);sf0()}
+function sfAll(){sfRead();SF.sf=[1,2,3,4,5,6,7,8,9,10,11,12];sf0()}
+function sfNone(){sfRead();SF.sf=[];sf0()}
+function sf0(){bk(0);if(G&&!G.over)sfClean();if(SF._u!==U.u){Object.assign(SF,U.sfs||{});SF._u=U.u}const pl=SF.sf.length*SF.mx,k=sfKey(SF);
+ A.innerHTML=`<button class="btn alt sm" onclick="sfRead();tpc('srk','mat',GY)">⬅</button><h2>✖️ Sifir</h2>`+kiki('Jom berlumba! Jawab sifir dengan betul dan pantas.')+
+ `<div class="card"><b>Sifir yang diuji</b><div class="row" style="margin:8px 0">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<button class="btn sm${SF.sf.includes(n)?' done':''}" onclick="sfTg(${n})">${n}</button>`).join('')}</div><button class="btn sm alt" onclick="sfAll()">Semua</button><button class="btn sm alt" onclick="sfNone()">Kosongkan</button></div>`+
+ `<div class="card"><b>Pengganda maksimum</b> <small>(1 hingga 99)</small><br><input id="sfm" type="number" min="1" max="99" class="nm" value="${SF.mx}" onchange="sfRead();sf0()"><div class="row">${[9,12,20,50,99].map(x=>`<button class="btn sm${SF.mx==x?' done':''}" onclick="sfSet('mx',${x})">${x}</button>`).join('')}</div>`+
+ `<p class="pg">Contoh: sifir 4 dan pengganda maksimum 12 menghasilkan 4 × 1 hingga 4 × 12.</p></div>`+
+ `<div class="card"><b>Jumlah soalan</b><br><input id="sfn" type="number" min="1" max="999" class="nm" value="${SF.n}" onchange="sfRead();sf0()"><div class="row">${[10,20,50,100].map(x=>`<button class="btn sm${SF.n==x?' done':''}" onclick="sfSet('n',${x})">${x}</button>`).join('')}</div>`+
+ `<p class="pg">${pl} soalan unik tersedia${pl<SF.n?'. Soalan akan diulang supaya cukup '+SF.n+'.':'.'}</p></div>`+
+ `<div class="card"><b>Masa (minit)</b> <small>(0 = tiada had)</small><br><input id="sft" type="number" min="0" max="180" class="nm" value="${SF.mn}" onchange="sfRead();sf0()"><div class="row">${[1,5,10,30,0].map(x=>`<button class="btn sm${SF.mn==x?' done':''}" onclick="sfSet('mn',${x})">${x?x:'Tiada'}</button>`).join('')}</div></div>`+
+ `<div class="card"><b>Sasaran saya</b> <small>(tidak wajib)</small><input id="sfg" maxlength="80" placeholder="Contoh: 100 soalan dalam 30 minit" value="${esc(SF.tg).replace(/"/g,'&quot;')}"><p class="pg">Sasaran dikira berjaya jika semua ${SF.n} soalan dijawab betul dalam masa yang ditetapkan.</p></div>`+
+ `<div class="card"><b>Tema perlumbaan</b><div class="row">${Object.keys(SFT).map(t=>`<button class="btn sm${SF.th==t?' done':''}" onclick="sfSet('th','${t}')">${SFT[t][0]} ${SFT[t][2]}</button>`).join('')}</div></div>`+
+ `<div id="sfe" class="er"></div><button class="btn" onclick="sfGo()">▶ Mula!</button>`+
+ `<div class="card"><b>🏆 Papan markah</b><div class="pg">${sfDesc(SF)}</div>${sfLB(k)}</div>`}
+function sfPool(){const r=[];SF.sf.forEach(a=>{for(let b=1;b<=SF.mx;b++)r.push([a,b])});return r}
+function sfClean(){if(!G)return;clearInterval(G.tid);clearTimeout(G.cd);if(G.kh)document.removeEventListener('keydown',G.kh);G.over=true}
+function sfGo(){sfRead();if(!SF.sf.length){$('#sfe').textContent='Pilih sekurang-kurangnya satu sifir.';return}
+ U.sfs=JSON.parse(JSON.stringify(SF));save();sfClean();G={over:false,cd:0};let c=3;
+ const step=()=>{A.innerHTML=kiki('Sedia, '+U.nick+'!')+`<div class="big" style="margin:30px 0">${c>0?c:'Mula!'}</div>`;sfx(c>0?'tick':'combo');if(c<0)return;if(c==0){G.cd=setTimeout(sfStart,500);return}c--;G.cd=setTimeout(step,800)};step()}
+function sfNext(){if(!G.q.length){G.q=zsh(G.pool);const l=G.q[G.q.length-1];if(G.cur&&G.q.length>1&&l[0]==G.cur[0]&&l[1]==G.cur[1])G.q.unshift(G.q.pop())}G.cur=G.q.pop()}
+function sfStart(){const now=Date.now();G={pool:sfPool(),q:[],cur:null,ans:'',c:0,w:0,combo:0,mc:0,t0:now,end:SF.mn?now+SF.mn*60000:0,over:false,lock:false,lastRem:-1,key:sfKey(SF),th:SFT[SF.th]||SFT.kereta};
+ A.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><button class="btn alt sm" onclick="sfQuit()">⬅ Keluar</button><b id="sfT" style="font-size:26px">⏱ 00:00</b><b id="sfS">✅ 0 · ❌ 0</b></div><div class="kiki">${KS}<div class="bub" id="sfM">Mula! Jawab dengan pantas.</div></div><div style="position:relative;height:46px;background:var(--card);border-radius:23px;margin:8px 0;overflow:hidden"><div id="sfF" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);opacity:.6;transition:width .3s"></div><div id="sfP" style="position:absolute;left:0;top:4px;font-size:32px;line-height:38px;transition:left .3s">${G.th[0]}</div><div style="position:absolute;right:8px;top:4px;font-size:32px;line-height:38px">${G.th[1]}</div></div>${SF.tg?`<div class="pg">🎯 ${esc(SF.tg)}</div>`:''}<div class="sfq" id="sfQ"></div><div class="sfa" id="sfA"></div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn" onclick="sfD('${d}')">${d}</button>`).join('')}<button class="btn alt" onclick="sfB()">⌫</button><button class="btn" onclick="sfD('0')">0</button><button class="btn" style="background:var(--c)" onclick="sfSub()">✔</button></div>`;
+ G.kh=e=>{if(e.key>='0'&&e.key<='9'&&e.key.length==1)sfD(e.key);else if(e.key=='Backspace')sfB();else if(e.key=='Enter')sfSub()};document.addEventListener('keydown',G.kh);
+ sfNext();sfDraw();G.tid=setInterval(sfTick,200);sfTick()}
+function sfDraw(){if(!G||G.over)return;$('#sfQ').textContent=G.cur[0]+' × '+G.cur[1]+' = ?';$('#sfQ').style.color='';$('#sfA').textContent=G.ans;$('#sfS').textContent='✅ '+G.c+' · ❌ '+G.w;const p=Math.min(1,G.c/SF.n);$('#sfP').style.left='calc('+(p*100)+'% - '+(p*44)+'px)';$('#sfF').style.width=(p*100)+'%'}
+function sfTick(){if(!G||G.over)return;const now=Date.now(),e=$('#sfT');if(!e)return;
+ if(G.end){const rem=Math.max(0,Math.ceil((G.end-now)/1000));e.textContent='⏳ '+fm(rem);if(rem!==G.lastRem){G.lastRem=rem;if(rem<=10&&rem>0){sfx('tick');e.style.color='#c0504d'}}if(now>=G.end)sfEnd('masa')}
+ else e.textContent='⏱ '+fm(Math.round((now-G.t0)/1000))}
+function sfD(d){if(!G||G.over||G.lock||G.ans.length>=4)return;G.ans+=d;$('#sfA').textContent=G.ans;if(G.ans.length>=String(G.cur[0]*G.cur[1]).length)sfSub()}
+function sfB(){if(!G||G.over||G.lock)return;G.ans=G.ans.slice(0,-1);$('#sfA').textContent=G.ans}
+function sfSub(){if(!G||G.over||G.lock||!G.ans)return;const p=G.cur[0]*G.cur[1],ok=+G.ans===p;
+ if(ok){G.c++;G.combo++;G.mc=Math.max(G.mc,G.combo);let m=['Pandai!','Hebat!','Bagus!','Betul!'][G.c%4];if(G.combo==3||G.combo%5==0){m='Kombo ×'+G.combo+'! 🔥';sfx('combo')}else sfx('ok');$('#sfM').textContent=m;
+  G.ans='';if(G.c>=SF.n){sfDraw();sfEnd('sasaran');return}sfNext();sfDraw()}
+ else{G.w++;G.combo=0;sfx('no');$('#sfM').textContent='Cuba lagi pada soalan seterusnya!';G.lock=true;$('#sfQ').textContent=G.cur[0]+' × '+G.cur[1]+' = '+p;$('#sfQ').style.color='#c0504d';G.ans='';$('#sfS').textContent='✅ '+G.c+' · ❌ '+G.w;
+  setTimeout(()=>{if(!G||G.over)return;G.lock=false;sfNext();sfDraw()},900)}}
+function sfQuit(){if(!G||G.over)return;zdlg('Keluar daripada permainan?','Markah permainan ini tidak akan disimpan.','Ya, keluar','Sambung',()=>{sfClean();sf0()})}
+function sfEnd(why){if(!G||G.over)return;sfClean();const now=Date.now(),lim=G.end?Math.round((G.end-G.t0)/1000):0;let d=Math.round((now-G.t0)/1000);if(lim&&d>lim)d=lim;
+ const ok=G.c>=SF.n,tot=G.c+G.w,acc=tot?Math.round(G.c/tot*100):0;
+ DB.sf=DB.sf||{};const b=DB.sf[G.key]||[],e={u:U.u,n:U.nick,c:G.c,w:G.w,d,ts:now,ok};b.push(e);b.sort((x,y)=>y.c-x.c||x.d-y.d||x.ts-y.ts);DB.sf[G.key]=b.slice(0,10);const rank=DB.sf[G.key].indexOf(e);
+ U.sfh=(U.sfh||[]).concat({k:sfDesc(SF),c:G.c,w:G.w,d,ok:ok?1:0,ts:now}).slice(-20);if(ok)U.r=(U.r||0)+1;save();
+ const m=ok?`Hebat, ${U.nick}! Sasaran tercapai!`:(why=='masa'?`Masa tamat, ${U.nick}!`:`Tahniah, ${U.nick}!`);sfx(ok?'win':'end');say(ok?`Hebat, ${U.nick}! Sasaran tercapai`:`Masa tamat`);
+ const k=G.key,tg=SF.tg||(SF.n+' soalan dalam '+(SF.mn?SF.mn+' minit':'masa bebas'));
+ A.innerHTML=kiki(m)+`<div class="card"><div class="big">${ok?'🏆':rank==0?'🥇':'⭐'}</div><div class="word">${G.c} betul</div><p>✅ ${G.c} · ❌ ${G.w} · Ketepatan ${acc}%<br>Masa ${fm(d)}${d>=10?' · '+Math.round(G.c/d*600)/10+' soalan seminit':''}<br>Kombo terbaik ×${G.mc}</p><p>🎯 Sasaran: <b>${esc(tg)}</b><br>${ok?'<span style="color:var(--ok)">✔ Berjaya! Hadiah: 1 piala 🏆</span>':'<span class="er">Belum berjaya. Cuba lagi!</span>'}</p><p>${rank==0?'🎉 <b>Rekod baharu</b> untuk tetapan ini!':rank>0?'Kedudukan #'+(rank+1)+' untuk tetapan ini.':'Di luar 10 teratas untuk tetapan ini.'}</p></div><button class="btn" onclick="sfGo()">▶ Main lagi</button><button class="btn alt" onclick="sf0()">⚙️ Tukar tetapan</button><button class="btn alt" onclick="tpc('srk','mat',GY)">⬅ Keluar</button><div class="card"><b>🏆 Papan markah</b><div class="pg">${sfDesc(SF)}</div>${sfLB(k)}</div>`}
+const _tpc0=tpc0;tpc0=function(m,s,y){_tpc0(m,s,y);if(m=='srk'&&s=='mat'){const h=A.querySelector('h2');if(h)h.insertAdjacentHTML('afterend','<div class="card" style="border-left:6px solid #e0675a"><b>✖️ Sifir</b><div class="pg">Permainan darab: berlumba dengan masa dan markah tertinggi</div><div class="row"><button class="btn sm" onclick="sf0()">Main Sifir</button></div></div>')}};
+
+/* ===== Muat naik soalan Pra-Sekolah, aktiviti, Latihan Pertuturan ===== */
+const PTH=['tahap','umur','jenis','soalan','gambar','pilihan','jawapan'];
+const PTR=[["1", "3", "gambar", "Apakah ini?", "🍎", "epal;ikan;bola", "epal"], ["1", "3", "seret", "", "🐟", "", "ikan"], ["1", "4", "seret", "", "⚽", "", "bola"], ["1", "4", "seret", "", "🍌", "", "pisang"], ["2", "4", "padan", "", "🐱", "", "kucing"], ["2", "4", "padan", "", "🐘", "", "gajah"], ["2", "5", "padan", "", "🐰", "", "arnab"], ["2", "5", "puzzle", "Susun huruf", "🚲", "", "basikal"], ["3", "5", "sebut", "", "🐔", "", "ayam"], ["3", "6", "sebut", "", "", "", "ku-cing"], ["3", "6", "sebut", "Baca ayat ini", "", "", "Adik main bola di padang"], ["3", "6", "", "", "🍎", "epal;ikan;bola", "epal"]];
+const PJ={gambar:'gambar',pilihan:'gambar',objektif:'gambar',objek:'gambar',seret:'seret',drag:'seret',padan:'padan',padanan:'padan',match:'padan',cantum:'padan',puzzle:'puzzle',susun:'puzzle',teka:'puzzle',sebut:'sebut',baca:'sebut',bunyi:'sebut',pertuturan:'sebut'};
+const PDOCX='UEsDBBQAAAAIAC2Ug13MVIwQ4QAAAJwBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH2QTU7DMBCFr2J5i2KHLhBCSbqAsgQW5QCWM0ks7BnLMw3h9iht6QIV1u/ne3rNdklRzVA4ELb61tRaAXrqA46tft8/V/d62zX7rwyslhSRWz2J5Adr2U+QHBvKgEuKA5XkhA2V0WbnP9wIdlPXd9YTCqBUsnbornmCwR2iqN0igCdsgchaPZ6MK6vVLucYvJNAaGfsf1GqM8EUiEcPTyHzzZKitlcJq/I34Jx7naGU0IN6c0VeXIJW208qve3JHxKgmP9rruykYQgeLvm1LRfywBxwTNFclOQC/uy3x7u7b1BLAwQUAAAACAAtlINdNlfe3KQAAAAYAQAACwAAAF9yZWxzLy5yZWxzjc+xCsIwFAXQXwlvN2kdRKRpFxG6Sv2AkLy2wSQvJFHr37s4WHFwvVzO5Tbd4h27Y8qWgoSaV8AwaDI2TBIuw2mzh65tzuhUsRTybGNmi3chS5hLiQchsp7Rq8wpYli8Gyl5VTKnNImo9FVNKLZVtRPp04C1yXojIfWmBjY8I/5j0zhajUfSN4+h/Jj4agAbVJqwSHhQMsK8Y754B6JtxOpi+wJQSwMEFAAAAAgALZSDXW2PAXUHAwAA4y4AABEAAAB3b3JkL2RvY3VtZW50LnhtbO2azW7UMBDHX2XkE0h0s/0AVdtmq+4BgeBQqQXOk9hNnPhLttPs9hkA9cAB9dJXAO68DE/AI6Bkl35IpUgtW1ckexhvduP5Zzz+JY412ztTKeCIWce1isnqYEiAqVRTrrKYvDl4vrJJwHlUFIVWLCYz5sjOeLseUZ1WkikPUymUG9Uxyb03oyhyac4kuoE2TE2lONRWoncDbbOo1pYaq1PmHFeZFNHacPgsksgVaVwmms6a1jTGtmavbZJovB2dH7WSI2cwZTExljlmjxgZHzBpBHrY1yhQwZ7FlX1WaoE5PHrFSw4TJrBA+7hx5ecOW2uuav7B/UvHoUBaoQDKIcEa8wFM0HIHhlmPEoFjI+axqEoQWFT2CRSoMlRQJc3Z+1waVOBYghlyGFCdToGiAlmhB4W8BIoCJVy+3AG8blxBwRR3kGjBcqC81E6rrEQ1uDYan4hFsxiyRLyDuknSkEA98jPDYoKV1yRa/D3RljLr2iNtoB4doYhJkybBmi7uOCYb7Zf5wLR+Ui20jclm+5m7EuzQ3753or3X8vb9Lc/yO8hz5ThlL+7q4O1tHURXUxFdzuDcpnO7+C1dJHV1fXgpr3SKv50tTvzr5PaYo7lmJkUXkssRrmRlQ+i2NIUQdu3dKYRyhjLBIINtuOB5mKALrNHcJB2do7VUwFZDBL/erWm2a7DEHLjiOyHkf559+BhClxkUW7xEtZVogaGuoCfs/h4hzDIfQjgMVSdnXYm1gbibHG30HC1Z88fp966EevNjsMeox+hOi7z3XYnVcIcqC07SWmdIMkjDvCUHWth97UqsZZXynqSepKWR9LkrsWZYYN5NkJ72IC0fpC9diRWtwqQH6f5Aqo6PBQuhvF+5SkFe2eowDFSn37oCVYKOlw9gLzzItnQQrBxLqg5tPpx86kqsOEPZTY6e9Rz1mv9o22HlQew79BgtXXiCKQLO0DflD12Z3yE0dykvoalYbUoxsSkFbV+Re8j+77SHWe71BUU3ABWdlzk7lvo9O9eY15BHF/Xp419QSwECFAMUAAAACAAtlINdzFSMEOEAAACcAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAIAC2Ug102V97cpAAAABgBAAALAAAAAAAAAAAAAACAARIBAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIAC2Ug11tjwF1BwMAAOMuAAARAAAAAAAAAAAAAACAAd8BAAB3b3JkL2RvY3VtZW50LnhtbFBLBQYAAAAAAwADALkAAAAVBQAAAAA=';
+const pqT=u=>u<=2?0:u==3?1:u==4?2:3;
+const pqPic=g=>{g=(g||'').trim();const f=OB.find(x=>x[1]==g.toLowerCase());return f?f[0]:g};
+const pqH=g=>!g?'':/^[\p{Extended_Pictographic}\p{Emoji_Component}\s\u200d\ufe0f]+$/u.test(g)?g:`<span style="font-size:28px">${esc(g)}</span>`;
+const pqItems=t=>(DB.pq||[]).filter(x=>x.t==t);
+function pqimp(rows){
+ if(!rows||!rows.length)return{ok:[],er:['Fail kosong.']};
+ const hd=rows[0].map(x=>String(x||'').replace(/^\uFEFF/,'').trim().toLowerCase()),ix=k=>hd.indexOf(k);
+ const C={t:ix('tahap'),u:ix('umur'),j:ix('jenis'),q:ix('soalan'),g:ix('gambar'),o:ix('pilihan'),a:ix('jawapan')};
+ if(C.a<0||(C.t<0&&C.u<0))return{ok:[],er:['Tajuk lajur tidak dijumpai. Lajur wajib: jawapan, serta tahap atau umur. Gunakan templat.']};
+ const get=(r,k)=>C[k]<0?'':String(r[C[k]]==null?'':r[C[k]]).trim();
+ const ex=new Set((DB.pq||[]).map(x=>[x.t,x.j,x.q,x.g,x.a].join('|'))),ok=[],er=[];
+ rows.slice(1).forEach((r,i)=>{const L=i+2;if(!r.some(x=>String(x||'').trim()))return;
+  const tr=get(r,'t'),ur=get(r,'u');let t=tr!==''?pint(tr):null;const u=pint(ur);if(t===null&&u!==null)t=pqT(u);
+  const jr=get(r,'j').toLowerCase(),j=jr?PJ[jr]:'',q=get(r,'q'),g=pqPic(get(r,'g')),a=get(r,'a'),o=get(r,'o').split(/[;|]/).map(x=>x.trim()).filter(Boolean);
+  if(t===null||t<0||t>3){er.push(`Baris ${L}: tahap mesti 0 hingga 3 (atau isi umur).`);return}
+  if(jr&&!j){er.push(`Baris ${L}: jenis tidak dikenali (guna gambar, seret, padan, puzzle atau sebut).`);return}
+  if(j=='sebut'){if(!a&&!q){er.push(`Baris ${L}: jenis sebut memerlukan jawapan atau soalan.`);return}}
+  else if(j=='puzzle'){if(!/^[A-Za-zÀ-ÿ-]{2,12}$/.test(a)||a.replace(/-/g,'').length<2||a.replace(/-/g,'').length>10){er.push(`Baris ${L}: puzzle memerlukan satu perkataan 2 hingga 10 huruf.`);return}}
+  else if(j=='seret'||j=='padan'){if(!g||!a){er.push(`Baris ${L}: jenis ${j} memerlukan gambar dan jawapan.`);return}}
+  else{if(!a||(!g&&!q)){er.push(`Baris ${L}: jawapan dan (gambar atau soalan) diperlukan.`);return}}
+  const k=[t,j,q,g,a].join('|');if(ex.has(k)){er.push(`Baris ${L}: item sudah wujud.`);return}ex.add(k);
+  ok.push({t,u:u||0,j,q,g,o,a})});
+ return{ok,er}}
+function docRows(h){const dec=s=>s.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').trim();
+ const tbs=h.match(/<table[\s\S]*?<\/table>/gi)||[];
+ for(const tb of tbs){const rows=(tb.match(/<tr[\s\S]*?<\/tr>/gi)||[]).map(tr=>(tr.match(/<t[dh][\s\S]*?<\/t[dh]>/gi)||[]).map(dec));if(rows.length&&rows[0].some(x=>x.toLowerCase()=='jawapan'))return rows}
+ return null}
+function pqDl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function pqCsvT(){const q=x=>/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;return '\uFEFF'+[PTH,...PTR].map(r=>r.map(q).join(',')).join('\n')+'\n'}
+function pqTplCsv(){pqDl('templat-pra-sekolah.csv',new Blob([pqCsvT()],{type:'text/csv;charset=utf-8'}))}
+function pqTplDocx(){const b=atob(PDOCX),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);pqDl('templat-pra-sekolah.docx',new Blob([u],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
+function pqCopy(){const t=pqCsvT().replace(/^\uFEFF/,''),x=$('#pqx');x.style.display='block';x.value=t;x.select();let ok=false;try{navigator.clipboard.writeText(t).then(()=>toast('Templat CSV disalin.'),()=>toast('Pilih dan salin teks dalam kotak.'));ok=true}catch(e){}if(!ok)toast('Pilih dan salin teks dalam kotak.')}
+function pqm(){bk(0);const n=(DB.pq||[]).length,by=[0,1,2,3].map(t=>`${LI[t].split(' · ')[0]}: ${pqItems(t).length}`).join(' · ');
+ A.innerHTML=`<button class="btn alt sm" onclick="pre()">⬅</button><div class="card" style="text-align:left"><h2>📤 Muat naik soalan Pra-Sekolah</h2><p>Fail .csv atau .docx daripada guru atau ibu bapa. Soalan disimpan pada peranti ini dan menjadi aktiviti interaktif (seret dan lepas, padanan, puzzle, pilihan gambar) serta bahan Latihan Pertuturan. Jumlah item: <b>${n}</b><br><small>${by}</small></p><input type="file" id="pqf" accept=".csv,.docx,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><div id="pqr"></div></div>`+
+ `<div class="card" style="text-align:left"><h3>Templat</h3><p class="pg">Baris pertama ialah tajuk lajur. Lajur <b>jenis</b> boleh dikosongkan (aplikasi memilih ikut tahap dan umur). Lajur <b>pilihan</b>: pisahkan dengan <b>;</b>. Lajur <b>gambar</b>: emoji atau nama objek biasa (contoh: epal, kucing).</p><div style="overflow:auto"><table style="border-collapse:collapse;font-size:14px;text-align:left"><tr>${PTH.map(h=>`<th style="border:1px solid var(--line);padding:4px 6px">${h}</th>`).join('')}</tr>${PTR.map(r=>`<tr>${r.map(c=>`<td style="border:1px solid var(--line);padding:4px 6px">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`+
+ `<p class="pg"><b>Tahap:</b> 0 = 1–2 tahun, 1 = 3 tahun, 2 = 4 tahun, 3 = 5–6 tahun. Jika tahap kosong, tahap dipilih daripada umur.<br><b>Jenis:</b> gambar (pilih jawapan), seret (seret gambar ke perkataan), padan (ketik gambar kemudian perkataan), puzzle (susun huruf), sebut (Latihan Pertuturan). Huruf, suku kata (ku-cing), perkataan dan ayat pendek boleh digunakan untuk jenis sebut.<br>Untuk fail Word, letakkan data dalam <b>jadual</b> dengan tajuk yang sama. Simpan fail CSV sebagai UTF-8.</p><button class="btn sm" onclick="pqTplCsv()">⬇ Templat .csv</button><button class="btn sm" onclick="pqTplDocx()">⬇ Templat .docx</button><button class="btn sm alt" onclick="pqCopy()">📋 Salin CSV</button><p class="pg">Dalam versi web, muat turun mungkin disekat oleh pelayar. Gunakan Salin CSV, tampal ke Notepad atau Excel dan simpan sebagai .csv (UTF-8).</p><textarea id="pqx" readonly rows="5" style="display:none;width:100%;box-sizing:border-box;font-size:13px"></textarea></div><button class="btn alt" onclick="pqd()">Padam semua soalan muat naik</button>`;
+ $('#pqf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const o=$('#pqr');o.innerHTML='<p>Membaca fail...</p>';
+  try{const n=f.name.toLowerCase();let rows;
+   if(n.endsWith('.csv'))rows=csv(await f.text());
+   else if(n.endsWith('.docx')){await ld('mammoth','https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value;rows=docRows(h);if(!rows)throw new Error('Jadual dengan lajur jawapan tidak dijumpai dalam fail Word. Gunakan templat.')}
+   else throw new Error('Hanya fail .csv atau .docx disokong.');
+   const r=pqimp(rows);DB.pq=(DB.pq||[]).concat(r.ok);save();
+   o.innerHTML=`<p style="color:var(--ok)">${r.ok.length} item berjaya dimuat naik.</p>${r.er.length?`<p class="er">${r.er.length} baris tidak dimuat naik:<br>${r.er.slice(0,8).map(esc).join('<br>')}</p>`:''}`;sfx(r.ok.length?'win':'no')}
+  catch(err){o.innerHTML=`<p class="er">${esc(err.message||String(err))}</p>`}}}
+function pqd(){A.innerHTML=kiki('Padam semua soalan muat naik?')+'<div class="card"><p>Semua item muat naik Pra-Sekolah dipadam. Masukkan PIN ibu bapa atau guru.</p><input id="pn" type="password" inputmode="numeric" maxlength="4"><div id="er" class="er"></div><button class="btn alt" onclick="pqdo()">Ya, padam</button><button class="btn" onclick="pqm()">Batal</button></div>'}
+function pqdo(){if($('#pn').value!==U.pin){$('#er').textContent='PIN salah.';return}DB.pq=[];save();pqm()}
+/* aktiviti */
+function pqAuto(x,idx,t){const w=(x.a||'').replace(/-/g,''),o=t<=1?['gambar','seret']:t==2?['seret','padan','gambar']:['puzzle','padan','gambar'];let j=o[idx%o.length];if(j=='puzzle'&&!/^[A-Za-zÀ-ÿ]{2,8}$/.test(w))j='gambar';if((j=='seret'||j=='padan')&&!x.g)j='gambar';return j}
+function pqMc(x,all){const cap=Math.min(4,x.o.length>2?x.o.length:3);let o=[...new Set([x.a,...x.o])];
+ const pool=zsh([...new Set([...all,...OB.map(z=>z[1])])]).filter(z=>!o.includes(z));while(o.length<cap&&pool.length)o.push(pool.pop());
+ o=zsh(o.slice(0,Math.max(cap,2)));if(!o.includes(x.a))o[0]=x.a;
+ return{t:'mcq',h:()=>`${x.g?`<div class="big">${pqH(x.g)}</div>`:''}${esc(x.q||'Apakah ini?')}`,a:[x.a],o,i:x.a,s:x.q||'Apakah ini?'}}
+function pqPz(x){const w=x.a.replace(/-/g,'').toLowerCase();let t=zsh([...w]),n=0;while(t.join('')==w&&n++<8)t=zsh([...w]);
+ return{t:'eja',e:x.g?pqH(x.g):'🔤',w,pos:[...w].map((_,i)=>i),tiles:t,ans:[...w],s:x.q||'Susun huruf menjadi perkataan',i:w}}
+function pqBuild(t,n){const its=zsh(pqItems(t).filter(x=>x.j!='sebut')),all=[...new Set(pqItems(t).map(x=>x.a).filter(Boolean))],g={seret:[],padan:[]},qs=[];
+ its.forEach((x,i)=>{const j=x.j||pqAuto(x,i,t);if(j=='seret'||j=='padan'){if(x.g)g[j].push(x);else qs.push(pqMc(x,all))}else if(j=='puzzle')qs.push(pqPz(x));else qs.push(pqMc(x,all))});
+ ['seret','padan'].forEach(j=>{const u=[],seen=new Set();g[j].forEach(x=>{if(!seen.has(x.a)){seen.add(x.a);u.push(x)}else qs.push(pqMc(x,all))});const sz=j=='seret'?(t<=1?3:4):(t<=1?3:4);
+  for(let i=0;i<u.length;i+=sz){const c=u.slice(i,i+sz);if(c.length<2)c.forEach(x=>qs.push(pqMc(x,all)));else qs.push({t:j=='seret'?'drag':'tap',d:c.map(x=>[pqH(x.g),x.a]),s:j=='seret'?'Seret gambar ke perkataan yang betul':'Padankan gambar dengan perkataan'})}});
+ return zsh(qs).slice(0,n)}
+function tap(q,nx,i,n){let left=q.d.length,wr=0,sp=null,sw=null;const ws=zsh(q.d.map((_,k)=>k));
+ A.innerHTML=`${hd(i,n)}<div class="prompt">Padankan gambar dengan perkataan</div><div class="row">${q.d.map(([h],k)=>`<button class="btn opt" data-p="${k}">${h}</button>`).join('')}</div><br><div class="row">${ws.map(k=>`<button class="btn" data-w="${k}">${esc(q.d[k][1])}</button>`).join('')}</div>`;say(q.s);
+ const ev=()=>{if(sp===null||sw===null)return;const P=A.querySelector(`[data-p="${sp}"]`),Wd=A.querySelector(`[data-w="${sw}"]`);
+  if(sp===sw){P.classList.add('done');Wd.classList.add('done');P.disabled=Wd.disabled=true;rec(q.d[sp][1],true);sfx('ok');say(q.d[sp][1]);sp=sw=null;if(--left==0){sc(wr==0);setTimeout(nx,900)}}
+  else{wr++;rec(q.d[sp][1],false);Wd.classList.add('no');P.classList.remove('hint');setTimeout(()=>Wd.classList.remove('no'),400);say('Cuba lagi ya, '+U.nick);sp=sw=null}};
+ A.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{A.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('hint'));sp=+b.dataset.p;b.classList.add('hint');ev()});
+ A.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{sw=+b.dataset.w;ev()})}
+ENG.tap=tap;
+function pqrun(t){endSess(0);LV=t;CT='pq';CS=0;const qs=pqBuild(t,NQ(t)),n=qs.length;if(!n){toast('Tiada aktiviti sesuai untuk tahap ini. Semak fail yang dimuat naik.');return}
+ bk(1);SN=LI[t]+' · Aktiviti fail';T0=Date.now();$('#tm').textContent='⏱ 00:00';TI=setInterval(()=>{$('#tm').textContent='⏱ '+fm(Math.round((Date.now()-T0)/1000))},1000);SC={c:0,n:0};$('#nt').textContent='';let i=0;
+ const nx=()=>{if(i>=n){endSess(1);bk(0);fin();return}const q=qs[i++];CUR=q;ENG[q.t](q,nx,i,n)};nx()}
+const _renew=renew;renew=function(){if(CT=='pq'){clearInterval(TI);TI=null;pqrun(LV)}else _renew()};
+const _lvl=lvl;lvl=function(i){_lvl(i);const c=pqItems(i),a=c.filter(x=>x.j!='sebut').length;if(c.length)A.insertAdjacentHTML('beforeend',`<div class="card" style="border-left:6px solid #3fa56b"><b>📤 Aktiviti daripada fail muat naik</b> <small>(${c.length} item)</small><div class="row"><button class="btn sm"${a?'':' disabled'} onclick="pqrun(${i})">▶ Main aktiviti</button><button class="btn sm alt" onclick="ptStart(${i})">🗣️ Latihan Pertuturan</button></div></div>`)};
+function pre(){bk(0);A.innerHTML=kiki(`Hai, ${U.nick}! Pilih tahap ya.${U.r?' 🏆 '+U.r:''}`)+`<div class="grid">${LI.map((l,i)=>`<button class="btn" onclick="lvl(${i})">${l}</button>`).join('')}</div><button class="btn" style="background:var(--c)" onclick="ps0()">🗣️ Latihan Pertuturan dan Membaca</button><div><button class="btn alt" onclick="gate(pqm)">📤 Muat naik soalan</button><button class="btn alt" onclick="home()">⬅ Menu utama</button><button class="btn alt" onclick="report()">📋 Laporan Pra-Sekolah</button><button class="btn alt" onclick="U=null;login()">Keluar</button></div>`}
+/* Latihan Pertuturan dan Membaca */
+const inFr=(()=>{try{return window.self!==window.top}catch(e){return true}})(),PSR=(window.SpeechRecognition||window.webkitSpeechRecognition),PCOL=['#e0675a','#3f8fd0','#3fa56b','#c58a00'];
+function zsyl(w){if(/\s/.test(w)||w.length<2)return[w];const s=w.toLowerCase(),m=s.match(/(?:ng|ny|sy|kh|gh|[bcdfghjklmnpqrstvwxyz])?(?:ai|au|oi|[aeiou])(?:ng(?![aeiou])|n(?![aeiougy])|[bcdfghjklmpqrstvwxyz](?![aeiou]))?/g);if(!m||m.join('')!==s)return[w];let p=0;return m.map(x=>{const r=w.slice(p,p+x.length);p+=x.length;return r})}
+function ptType(t){return /\s/.test(t)?'ayat':t.length==1?'huruf':'kata'}
+function ptPool(t){const up=pqItems(t),sb=up.filter(x=>x.j=='sebut'),src=sb.length?sb:up,mk=x=>{const raw=(x.a||x.q).trim(),sy=raw.includes('-')?raw.split('-'):null,w=raw.replace(/-/g,'');return{w,sy:sy||(/\s/.test(w)?null:zsyl(w)),e:x.g?pqH(x.g):'',k:/\s/.test(w)?'ayat':w.length==1?'huruf':sy?'suku':'kata'}};
+ if(src.length)return{s:'fail',a:src.map(mk)};
+ const bi=[];if(t==1)['A','E','I','O','U','ba','bi','bu','be','bo'].forEach(x=>bi.push({w:x,sy:null,e:'',k:x.length==1?'huruf':'suku'}));
+ (WP[t]||[]).forEach(([sy,e,s])=>{if(s)bi.push({w:sy.join(' '),sy:null,e,k:'ayat'});else bi.push({w:sy.join(''),sy,e,k:'kata'})});
+ return{s:'contoh',a:bi}}
+let PT={};
+function ps0(){bk(0);const nn=U.pn||5,md=U.pm||'mic';
+ A.innerHTML=`<button class="btn alt sm" onclick="pre()">⬅</button><h2>🗣️ Latihan Pertuturan dan Membaca</h2>`+kiki('Dengar, kemudian sebut ya!')+
+ `<div class="card"><b>Pilih tahap</b><div class="row">${[0,1,2,3].filter(t=>t>0||pqItems(0).length).map(t=>{const p=ptPool(t);return`<button class="btn" onclick="ptStart(${t})">${LI[t]}<br><small>${p.a.length} bahan · ${p.s=='fail'?'daripada fail':'bahan contoh'}</small></button>`}).join('')}</div></div>`+
+ `<div class="card"><b>Bilangan bahan setiap sesi</b><div class="row">${[5,10,15,20].map(x=>`<button class="btn sm${nn==x?' done':''}" onclick="U.pn=${x};save();ps0()">${x}</button>`).join('')}</div></div>`+
+ `<div class="card"><b>Penilaian sebutan</b><div class="row"><button class="btn sm${md=='mic'?' done':''}" onclick="U.pm='mic';save();ps0()">🎤 Mikrofon</button><button class="btn sm${md=='adult'?' done':''}" onclick="U.pm='adult';save();ps0()">👩‍🏫 Orang dewasa</button></div><p class="pg">${inFr?'Dalam versi web claude.ai, pelayar menyekat mikrofon, jadi penilaian orang dewasa digunakan secara automatik. Mikrofon boleh digunakan jika fail dibuka terus dalam Chrome atau Edge.':PSR?'Mikrofon berfungsi dengan baik dalam Chrome dan Edge dan memerlukan internet. Ketepatan untuk kanak-kanak kecil dan bahasa Melayu mungkin terhad, jadi penilaian orang dewasa sentiasa tersedia.':'Pelayar ini tidak menyokong pengecaman suara. Penilaian orang dewasa akan digunakan.'} Bahan tambahan boleh dimuat naik melalui menu Pra-Sekolah.</p></div>`}
+function ptStart(t){const p=ptPool(t);if(!p.a.length){toast('Tiada bahan untuk tahap ini.');return}
+ PT={t,a:zsh(p.a).slice(0,U.pn||5),i:0,att:0,stars:0,miss:[],mode:(U.pm=='adult'||!PSR||inFr)?'adult':'mic',busy:false};ptShow()}
+function ptShow(){const x=PT.a[PT.i],n=PT.a.length;PT.att=0;PT.busy=false;const adult=PT.mode=='adult'||x.k=='huruf';
+ const sy=x.sy&&x.sy.length>1?x.sy:[x.w],big=x.k=='ayat'?'font-size:36px;letter-spacing:1px':'';
+ A.innerHTML=`<button class="btn alt sm" onclick="ptQuit()">⬅ Keluar</button><div class="pg">${PT.i+1}/${n} · ⭐ ${PT.stars}</div>${x.e?`<div class="big">${x.e}</div>`:''}<div class="word" style="${big}">${x.k=='ayat'?esc(x.w):sy.map((s,j)=>`<span style="color:${PCOL[j%4]}">${esc(s)}</span>`).join('')}</div><div><button class="btn alt" onclick="ptSay()">🔊 Dengar</button>${adult?'<button class="btn" style="background:var(--c)" onclick="ptJ(1)">✅ Betul</button><button class="btn" style="background:var(--b)" onclick="ptJ(0)">❌ Cuba lagi</button>':'<button class="btn" id="ptm" onclick="ptMic()">🎤 Sebut</button>'}</div><div id="ptS" class="pg" style="min-height:2.4em">${adult?(x.k=='huruf'&&PT.mode=='mic'?'Huruf dinilai oleh orang dewasa.':'Dengar, sebut, kemudian orang dewasa menilai.'):'Tekan 🎤 dan sebut dengan jelas.'} Percubaan 1/3</div>${!adult?'<button class="btn alt sm" onclick="PT.mode=\'adult\';ptShow()">👩‍🏫 Guna penilaian orang dewasa</button>':''}`;
+ setTimeout(ptSay,300)}
+function ptSay(){const x=PT.a[PT.i];sayL(x.w,'ms-MY',.7,1.1)}
+function ptNorm(s){return String(s).toLowerCase().replace(/[^a-z\u00e0-\u00ff0-9 ]/g,'').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
+const simw=(a,b)=>{const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1};
+function ptMatch(target,alts){const t=ptNorm(target);if(!t)return false;const tw=t.split(' ');
+ return alts.some(al=>{const a=ptNorm(al);if(!a)return false;if(a==t)return true;
+  if(tw.length==1){if(a.split(' ').includes(t))return true;return simw(a,t)>=(t.length<=3?.67:.7)}
+  const aw=a.split(' ');const hit=tw.filter(w=>aw.some(z=>simw(z,w)>=.7)).length;return hit/tw.length>=.6})}
+function ptMic(){if(PT.busy)return;const x=PT.a[PT.i],b=$('#ptm'),s=$('#ptS');PT.busy=true;if(b)b.textContent='🎤 Mendengar...';
+ let r;try{r=new PSR()}catch(e){PT.busy=false;PT.mode='adult';ptShow();toast('Mikrofon tidak tersedia. Guna penilaian orang dewasa.');return}
+ r.lang='ms-MY';r.interimResults=false;r.maxAlternatives=5;let done=0;
+ const fin2=(er,alts)=>{if(done)return;done=1;PT.busy=false;const bb=$('#ptm');if(bb)bb.textContent='🎤 Sebut';
+  if(er){if(er=='not-allowed'||er=='service-not-allowed'||er=='network'||er=='audio-capture'||er=='start'){PT.mode='adult';ptShow();toast(er=='network'?'Pengecaman suara memerlukan internet. Guna penilaian orang dewasa.':'Mikrofon tidak dapat digunakan. Guna penilaian orang dewasa.');return}
+   if($('#ptS'))$('#ptS').textContent='Tidak dengar suara. Cuba tekan 🎤 lagi.';return}
+  ptJ(ptMatch(x.w,alts)?1:0,alts[0])};
+ r.onresult=e=>fin2(null,[...e.results[0]].map(z=>z.transcript));r.onerror=e=>fin2(e.error||'error');r.onend=()=>fin2('no-speech');
+ try{r.start()}catch(e){fin2('start')}}
+function ptJ(ok,heard){const x=PT.a[PT.i],s=$('#ptS');if(PT.busy&&PT.mode=='adult')return;
+ if(ok){PT.stars++;rec(x.w,true);sfx('star');say('Pandai, '+U.nick);if(s)s.innerHTML='⭐ Betul!';PT.busy=true;setTimeout(ptNext,1100);return}
+ PT.att++;sfx('no');
+ if(PT.att>=3){PT.miss.push(x.w);rec(x.w,false);if(s)s.innerHTML='Tidak mengapa! Dengar dan sebut bersama Kiki.';PT.busy=true;sayL(x.w,'ms-MY',.6,1.1);setTimeout(ptNext,2600);return}
+ if(s)s.innerHTML=(heard?'Kiki dengar: <b>'+esc(heard)+'</b>. ':'')+'Hampir! Dengar dan cuba lagi. Percubaan '+(PT.att+1)+'/3';setTimeout(ptSay,500)}
+function ptNext(){PT.i++;if(PT.i>=PT.a.length){ptEnd();return}ptShow()}
+function ptEnd(){const n=PT.a.length;U.pts=(U.pts||[]).concat({ts:Date.now(),t:PT.t,s:PT.stars,n}).slice(-20);save();sfx(PT.stars==n?'win':'star');say(`Tahniah, ${U.nick}!`);
+ A.innerHTML=kiki(`Tahniah, ${U.nick}!`)+`<div class="card"><div class="big">${PT.stars==n?'🏆':'⭐'}</div><div class="word">${PT.stars}/${n}</div><p>Bintang yang dikumpul</p>${PT.miss.length?`<p><b>Perlu latihan lagi:</b><br>${PT.miss.map(esc).join(', ')}</p>`:'<p>Semua sebutan betul. Hebat!</p>'}</div><button class="btn" onclick="ptStart(${PT.t})">🔁 Latihan lagi</button><button class="btn alt" onclick="ps0()">⬅ Keluar</button>`}
+function ptQuit(){try{speechSynthesis.cancel()}catch(e){}PT.busy=true;ps0()}
+const _report=report;report=function(){_report();const sf=(U.sfh||[]).slice(-5).reverse(),pt=(U.pts||[]).slice(-5).reverse();if(!sf.length&&!pt.length)return;const cs=A.querySelectorAll('.card'),l=cs[cs.length-1];if(!l)return;
+ l.insertAdjacentHTML('afterend',`<div class="card" style="text-align:left">${sf.length?`<p><b>✖️ Sifir (terkini):</b><br>${sf.map(x=>`${esc(x.k)}: ${x.c} betul, ${x.w} salah, ${fm(x.d)}${x.ok?' ✅':''}`).join('<br>')}</p>`:''}${pt.length?`<p><b>🗣️ Latihan Pertuturan (terkini):</b><br>${pt.map(x=>`${LI[x.t].split(' · ')[0]}: ${x.s}/${x.n} bintang`).join('<br>')}</p>`:''}</div>`)};
+
+/* ===== Penjana kod QR (mod bait, ECC M, versi 1 hingga 6) ===== */
+function qrMatrix(text){
+ const data=[...new TextEncoder().encode(text)],VT=[null,{ec:10,b:[[1,16]]},{ec:16,b:[[1,28]]},{ec:26,b:[[1,44]]},{ec:18,b:[[2,32]]},{ec:24,b:[[2,43]]},{ec:16,b:[[4,27]]}];
+ let v=1;const dcOf=k=>VT[k].b.reduce((a,x)=>a+x[0]*x[1],0);
+ for(;v<=6;v++)if(data.length<=dcOf(v)-2)break;
+ if(v>6)throw new Error('Teks terlalu panjang untuk kod QR');
+ const I=VT[v],dc=dcOf(v),size=17+4*v,bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push((x>>>i)&1)};
+ put(4,4);put(data.length,8);data.forEach(b=>put(b,8));put(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);
+ const cw=[];for(let i=0;i<bits.length;i+=8){let x=0;for(let j=0;j<8;j++)x=x<<1|bits[i+j];cw.push(x)}
+ for(let p=0;cw.length<dc;p++)cw.push(p%2?0x11:0xEC);
+ const mul=(a,b)=>{let r=0;for(let i=7;i>=0;i--){r=(r<<1)^((r>>>7)*0x11D);r^=((b>>>i)&1)*a}return r&255};
+ const div=[];for(let i=0;i<I.ec-1;i++)div.push(0);div.push(1);let root=1;
+ for(let i=0;i<I.ec;i++){for(let j=0;j<div.length;j++){div[j]=mul(div[j],root);if(j+1<div.length)div[j]^=div[j+1]}root=mul(root,2)}
+ const rs=d=>{const r=new Array(I.ec).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,i)=>{r[i]^=mul(c,f)})});return r};
+ const blocks=[];let o=0;I.b.forEach(([n,len])=>{for(let i=0;i<n;i++){blocks.push(cw.slice(o,o+len));o+=len}});
+ const ecs=blocks.map(rs),out=[],md=Math.max(...blocks.map(b=>b.length));
+ for(let i=0;i<md;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+ for(let i=0;i<I.ec;i++)ecs.forEach(e=>out.push(e[i]));
+ const ob=[];out.forEach(b=>{for(let i=7;i>=0;i--)ob.push((b>>>i)&1)});
+ const M=Array.from({length:size},()=>new Array(size).fill(false)),F=Array.from({length:size},()=>new Array(size).fill(false));
+ const sf=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+ for(let i=0;i<size;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)sf(x,y,d!=2&&d!=4)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ if(v>=2){const c=size-7;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(c+dx,c+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}
+ const fmt=(mask)=>{const d=0<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412,g=i=>((b>>>i)&1)==1;
+  for(let i=0;i<=5;i++)sf(8,i,g(i));sf(8,7,g(6));sf(8,8,g(7));sf(7,8,g(8));for(let i=9;i<15;i++)sf(14-i,8,g(i));
+  for(let i=0;i<8;i++)sf(size-1-i,8,g(i));for(let i=8;i<15;i++)sf(8,size-15+i,g(i));sf(8,size-8,true)};
+ fmt(0);
+ let k=0;for(let right=size-1;right>=1;right-=2){if(right==6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;if(!F[y][x]&&k<ob.length){M[y][x]=ob[k]==1;k++}}}
+ const MF=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+ const pen=()=>{let p=0;for(let a=0;a<2;a++)for(let i=0;i<size;i++){let run=1,pr=null,bits9=0;for(let j=0;j<size;j++){const c=a?M[j][i]:M[i][j];if(c===pr){run++;if(run==5)p+=3;else if(run>5)p++}else{run=1;pr=c}bits9=((bits9<<1)|(c?1:0))&0x7FF;if(j>=10&&(bits9==0x5D||bits9==0x5D0))p+=40}}
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+  let d=0;M.forEach(r=>r.forEach(c=>{if(c)d++}));p+=Math.floor(Math.abs(d*20-size*size*10)/(size*size))*10;return p};
+ let best=0,bp=Infinity;
+ for(let m=0;m<8;m++){for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x];fmt(m);const p=pen();if(p<bp){bp=p;best=m}for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x]}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MF[best](x,y))M[y][x]=!M[y][x];fmt(best);
+ return M}
+function qrSvg(text,px){const M=qrMatrix(text),n=M.length,q=4,s=n+q*2;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z'}));
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${px||200}" height="${px||200}" shape-rendering="crispEdges" role="img" aria-label="Kod QR"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+
+/* ===== Versi 2.6: perkongsian data dan Tetapan perkongsian ===== */
+const RK='kiki_srv';
+let SB='',STK='',SREV=window.__SRVREV||0,SPT=null,SPL=null,SYNC=!!window.__SRVDB,REM=null,SINFO=null;
+try{REM=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}
+const sHd=j=>{const h={};if(j)h['Content-Type']='application/json';if(STK)h['Authorization']='Bearer '+STK;return h};
+function srvPush(){if(!SYNC)return;clearTimeout(SPT);SPT=setTimeout(srvFlush,400)}
+function srvFlush(){if(!SYNC)return;clearTimeout(SPT);const d=(DB.del||[]).slice();
+ fetch(SB+'/api/db',{method:'PUT',headers:sHd(1),body:JSON.stringify({db:DB,user:U?U.u:null}),keepalive:true}).then(r=>{if(r.status==401)throw new Error('auth');return r.json()}).then(j=>{if(j&&j.rev){SREV=j.rev;if(d.length&&DB.del)DB.del=DB.del.filter(x=>!d.includes(x))}srvInd(true)}).catch(()=>srvInd(false))}
+function srvInd(ok){const b=document.getElementById('zs');if(b){b.textContent=ok?'🟢 Dikongsi':'🟠 Luar talian';b.title=ok?'Data disimpan pada pelayan dan dikongsi antara peranti':'Pelayan tidak dapat dihubungi. Data disimpan pada peranti ini dan dihantar semula apabila bersambung.'}}
+function srvPoll(){fetch(SB+'/api/rev',{headers:sHd()}).then(r=>{if(r.status==401)throw new Error('auth');return r.json()}).then(j=>{srvInd(true);if(j.rev>SREV){return fetch(SB+'/api/db',{headers:sHd()}).then(r=>r.json()).then(s=>{const sd=s.db||{};
+  Object.keys(sd).forEach(k=>{if(k=='users'){Object.keys(sd.users).forEach(uk=>{if(!U||uk!==U.u)DB.users[uk]=sd.users[uk]});Object.keys(DB.users).forEach(uk=>{if(!sd.users[uk]&&(!U||uk!==U.u))delete DB.users[uk]})}else if(k!='del')DB[k]=sd[k]});
+  SREV=s.rev;try{localStorage.setItem('kiki',JSON.stringify(DB))}catch(e){}})}}).catch(()=>srvInd(false))}
+function syncStart(){if(!document.getElementById('zs'))document.getElementById('snd').insertAdjacentHTML('afterbegin','<span id="zs" class="pg" style="font-size:13px;margin-right:6px">🟢 Dikongsi</span>');
+ clearInterval(SPL);SPL=setInterval(srvPoll,5000);
+ document.addEventListener('visibilitychange',()=>{if(SYNC){if(document.hidden)srvFlush();else srvPoll()}});window.addEventListener('pagehide',()=>{if(SYNC)srvFlush()})}
+if(window.__SRVDB){syncStart();if(DB.__migrate){delete DB.__migrate;srvFlush()}}
+const zesc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function remoteLogin(msg){bk(0);A.innerHTML=kiki('Pelayan memerlukan kata laluan.')+`<div class="card"><p class="pg">${zesc(REM.url)}</p><input id="rp1" type="password" placeholder="Kata laluan pelayan"><div id="er" class="er">${msg||''}</div><button class="btn" onclick="remoteTry($('#rp1').value)">Sambung</button><button class="btn alt" onclick="remoteOff()">Guna data setempat</button></div>`}
+function remoteTry(pw){fetch(SB+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})}).then(r=>{if(r.status==401)throw new Error('salah');return r.json()}).then(j=>{STK=j.token||'';REM.token=STK;try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}remoteInit()}).catch(e=>remoteLogin(e.message=='salah'?'Kata laluan salah.':'Tidak dapat menghubungi pelayan.'))}
+function remoteOff(){REM=null;SYNC=false;SB='';STK='';clearInterval(SPL);try{localStorage.removeItem(RK)}catch(e){}login()}
+function remoteInit(){if(window.__SRVDB||!REM||!REM.url)return;SB=REM.url.replace(/\/+$/,'');STK=REM.token||'';
+ A.innerHTML=kiki('Menyambung ke pelayan...')+`<p class="pg">${zesc(SB)}</p>`;
+ fetch(SB+'/api/db',{headers:sHd()}).then(r=>{if(r.status==401){const e=new Error('auth');e.auth=1;throw e}return r.json()}).then(s=>{const sd=s.db||{users:{}};sd.users=sd.users||{};
+  if(!Object.keys(sd.users).length&&Object.keys(DB.users||{}).length){SYNC=true;SREV=s.rev||0;syncStart();srvFlush();toast('Data peranti ini dihantar ke pelayan.');login();return}
+  DB=sd;SREV=s.rev||0;SYNC=true;try{localStorage.setItem('kiki',JSON.stringify(DB))}catch(e){}syncStart();login()}).catch(e=>{if(e.auth)return remoteLogin('');
+  A.innerHTML=kiki('Tidak dapat menyambung.')+`<div class="card"><p class="pg">${zesc(SB)}</p><p>Pastikan pelayan sedang berjalan dan peranti ini berada pada WiFi yang sama.</p><button class="btn" onclick="remoteInit()">Cuba lagi</button><button class="btn alt" onclick="SYNC=false;login()">Guna data setempat</button><button class="btn alt sm" onclick="setm()">⚙️ Tetapan</button></div>`})}
+let QRU='';
+const HL={all:'Semua rangkaian (disyorkan)',local:'Komputer ini sahaja'};
+function setBack(){U?home():login()}
+function setm(){bk(0);const srv=SYNC||window.__SRVDB;
+ A.innerHTML=`<button class="btn alt sm" onclick="setBack()">⬅</button><h2>⚙️ Tetapan perkongsian</h2><div id="sm"><p class="pg">Memuatkan...</p></div>`;
+ if(!srv){setmDraw(null);return}
+ fetch(SB+'/api/info',{headers:sHd()}).then(r=>r.json()).then(i=>{SINFO=i;setmDraw(i)}).catch(()=>setmDraw(null,1))}
+function setmDraw(i,err){const el=document.getElementById('sm');if(!el)return;let h='';
+ if(i){const adm=i.admin&&!!window.__SRVDB,u=i.urls.filter(x=>!/localhost/.test(x)),show=QRU&&i.urls.includes(QRU)?QRU:(u[0]||i.urls[0]);QRU=show;let qr='';try{qr=qrSvg(show,190)}catch(e){}
+  h+=`<div class="card" style="text-align:left"><b>Status pelayan</b><p>Pelayan ${i.engine=='python'?'Python':'Node.js'} versi ${zesc(i.version)} · port <b>${i.port}</b> · ${i.host=='all'?'semua rangkaian':i.host=='local'?'komputer ini sahaja':'IP '+zesc(i.host)}<br>Kata laluan pelayan: <b>${i.auth?'aktif':'tiada'}</b><br><small class="pg">Data: ${zesc(i.dataDir)}</small></p></div>`+
+  `<div class="card"><b>Buka pada peranti lain</b><p class="pg">Peranti mesti berada pada WiFi yang sama. Imbas kod QR atau taip alamat dalam pelayar.</p>${i.urls.map(x=>`<div><button class="btn sm${x==show?' done':''}" onclick="QRU='${x}';setmDraw(SINFO)">${zesc(x)}</button></div>`).join('')}<div style="margin:10px auto;width:190px;height:190px;background:#fff;border-radius:12px;overflow:hidden">${qr}</div><div class="pg">${zesc(show)}</div>${/localhost/.test(show)?'<p class="er">Alamat localhost hanya berfungsi pada komputer ini.</p>':''}<button class="btn sm alt" onclick="setCopy('${show}')">📋 Salin alamat</button></div>`;
+  if(adm){h+=`<div class="card" style="text-align:left"><b>Rangkaian dan port</b><p class="pg">Pilih rangkaian yang dibenarkan membuka aplikasi dan port pelayan. Perubahan berkuat kuasa serta-merta; peranti lain perlu menggunakan alamat baharu.</p><label>Rangkaian</label><select id="sh" style="width:100%;padding:10px;font:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)"><option value="all"${i.host=='all'?' selected':''}>${HL.all}</option><option value="local"${i.host=='local'?' selected':''}>${HL.local}</option>${i.addrs.map(a=>`<option value="${a}"${i.host==a?' selected':''}>Hanya IP ${a}</option>`).join('')}</select><label>Port (1024 hingga 65535)</label><input id="sp" type="number" min="1024" max="65535" value="${i.port}"><div id="se" class="er"></div><button class="btn sm" onclick="setSave()">Simpan dan guna</button></div>`+
+   `<div class="card" style="text-align:left"><b>Kata laluan pelayan</b><p class="pg">Peranti lain perlu memasukkan kata laluan ini sebelum membuka aplikasi. Sambungan menggunakan HTTP biasa, jadi gunakan rangkaian yang dipercayai.</p><input id="sw" type="password" placeholder="Kata laluan baharu (sekurang-kurangnya 4 aksara)"><div id="sv" class="er"></div><button class="btn sm" onclick="setPw($('#sw').value)">${i.auth?'Tukar':'Tetapkan'} kata laluan</button>${i.auth?'<button class="btn sm alt" onclick="setPw(\'\')">Buang kata laluan</button>':''}</div>`}
+  else h+='<div class="card"><p class="pg">Tetapan rangkaian, port dan kata laluan hanya boleh diubah daripada komputer yang menjalankan pelayan.</p></div>'}
+ else h+=`<div class="card" style="text-align:left"><b>Status pelayan</b><p>${err?'Pelayan tidak dapat dihubungi.':'Aplikasi dibuka tanpa pelayan, jadi data disimpan pada peranti ini sahaja.'}</p><p class="pg">Untuk berkongsi data, jalankan pelayan (Node.js atau Python) atau aplikasi desktop pada satu komputer, kemudian buka alamatnya daripada peranti lain atau sambung di bawah.</p></div>`;
+ if(!window.__SRVDB)h+=`<div class="card" style="text-align:left"><b>Sambung ke pelayan lain</b><p class="pg">Untuk peranti yang membuka fail aplikasi terus. Masukkan alamat pelayan, contohnya http://192.168.1.10:3456</p><input id="ru" placeholder="http://192.168.x.x:3456" value="${zesc(REM?REM.url:'')}"><div id="rer" class="er"></div><button class="btn sm" onclick="remSave()">Sambung</button>${REM?'<button class="btn sm alt" onclick="remoteOff();">Putuskan</button>':''}<p class="pg">Dalam versi web claude.ai, sambungan ke pelayan disekat oleh pelayar.</p></div>`;
+ el.innerHTML=h}
+function setCopy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Alamat disalin.'),()=>toast('Salin secara manual: '+zesc(t)))}catch(e){toast('Salin secara manual: '+zesc(t))}}
+function adminPut(body,okf,errEl){fetch(SB+'/api/config',{method:'PUT',headers:Object.assign({'X-Kiki-Admin':'1'},sHd(1)),body:JSON.stringify(body)}).then(r=>r.json().then(j=>({s:r.status,j}))).then(({s,j})=>{if(s==200)okf(j);else{const e=document.getElementById(errEl);if(e)e.textContent=j.error||'Gagal.'}}).catch(()=>{const e=document.getElementById(errEl);if(e)e.textContent='Pelayan tidak dapat dihubungi.'})}
+function setSave(){const host=$('#sh').value,port=parseInt($('#sp').value,10);
+ adminPut({host,port},j=>{const np=j.port,h=location.hostname;
+  if(np!==location.port*1||host!==SINFO.host){if(host=='all'||host=='local'||h=='localhost'||h=='127.0.0.1'){const nu=(host!='all'&&host!='local'?'http://'+host:'http://localhost')+':'+np+'/';toast('Disimpan. Membuka alamat baharu...');setTimeout(()=>{location.href=nu},900)}else{toast('Disimpan. Gunakan alamat baharu: '+zesc(j.urls[0]))}}else setm()},'se')}
+function setPw(pw){adminPut({password:pw},()=>{toast(pw?'Kata laluan pelayan disimpan.':'Kata laluan pelayan dibuang.');setm()},'sv')}
+function remSave(){let u=($('#ru').value||'').trim().replace(/\/+$/,'');if(!u)return;if(!/^https?:\/\//i.test(u))u='http://'+u;const er=$('#rer');er.textContent='Menguji sambungan...';
+ fetch(u+'/api/rev').then(r=>{if(r.status==401||r.ok){REM={url:u,token:''};try{localStorage.setItem(RK,JSON.stringify(REM))}catch(e){}toast('Disimpan. Menyambung...');SYNC=false;if(U){U=null}remoteInit()}else throw new Error('x')}).catch(()=>{er.textContent='Tidak dapat menghubungi pelayan. Semak alamat, port dan WiFi.'})}
+const _home=home;home=function(){_home();A.insertAdjacentHTML('beforeend','<div><button class="btn alt sm" onclick="gate(setm)">⚙️ Tetapan perkongsian</button></div>')};
+const _login=login;login=function(){_login();A.insertAdjacentHTML('beforeend','<div><button class="btn alt sm" onclick="setm()">⚙️ Tetapan perkongsian</button></div>')};
+
+if(REM&&!window.__SRVDB)remoteInit();else login();
+</script></body></html>

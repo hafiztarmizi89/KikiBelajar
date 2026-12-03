@@ -1,0 +1,10 @@
+{
+  "name": "kiki-belajar-server",
+  "version": "2.6.0",
+  "description": "Pelayan setempat Kiki Belajar (Node.js, tiada pakej luar)",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": { "start": "node server.js", "local": "node server.js --local" },
+  "pkg": { "assets": ["index.html"] },
+  "license": "UNLICENSED"
+}
