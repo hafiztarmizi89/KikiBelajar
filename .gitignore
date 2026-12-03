@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+data/
+*.spec
+__pycache__/
+server-node/index.html
+server-python/index.html
+desktop/index.html
+desktop/server.js
