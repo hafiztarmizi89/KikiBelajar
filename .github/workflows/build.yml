@@ -1,0 +1,86 @@
+name: Bina Kiki Belajar
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  desktop:
+    name: Aplikasi desktop (Electron)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/sync.js
+      - run: npm install
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+
+  server-node:
+    name: Pelayan Node.js (.exe dan binaan lain)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: node20-win-x64, out: kiki-server-node-win-x64.exe }
+          - { os: macos-latest, target: node20-macos-arm64, out: kiki-server-node-mac-arm64 }
+          - { os: macos-13, target: node20-macos-x64, out: kiki-server-node-mac-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/sync.js
+      - run: npx --yes @yao-pkg/pkg@6 server-node/server.js --targets ${{ matrix.target }} --output ${{ matrix.out }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-node-${{ matrix.os }}
+          path: ${{ matrix.out }}
+
+  server-python:
+    name: Pelayan Python (PyInstaller)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: node scripts/sync.js
+      - run: pip install -r server-python/requirements-build.txt
+      - name: PyInstaller
+        run: pyinstaller --onefile --name kiki-server-python --add-data "server-python/index.html${{ runner.os == 'Windows' && ';' || ':' }}." server-python/server.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-python-${{ matrix.os }}
+          path: dist/kiki-server-python*
+
+  release:
+    name: Lampirkan pada Release (hanya apabila tag v* ditolak)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, server-node, server-python]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/**/*
